@@ -15,12 +15,12 @@
     const A = 8 * 60, B = o.pm ? 17 * 60 + 30 : 13 * 60 + 30, span = B - A;
     const X = m => ((Math.max(A, Math.min(B, m)) - A) / span * 100).toFixed(3) + '%';
     const W = (s, e) => ((Math.min(B, e) - Math.max(A, s)) / span * 100).toFixed(3) + '%';
-    const td = o.print ? -1 : todayIdx();
+    const td = o.print ? -1 : o.dates ? o.dates.findIndex(x => sameDay(x, new Date())) : todayIdx();
     let h = '<div class="tt-ruler"><div></div><div class="tt-ax">';
     for (let m = A; m <= B; m += 30) if (m % 60 === 0 || !o.pm) h += `<span style="left:${X(m)}">${fmt(m)}</span>`;
     h += '</div></div>';
     for (let d = 0; d < 5; d++) {
-      h += `<div class="tt-row"><div class="tt-dn${d === td ? ' today' : ''}">${DN[d]}</div><div class="tt-lane">`;
+      h += `<div class="tt-row"><div class="tt-dn${d === td ? ' today' : ''}">${DN[d]}${o.dates ? `<small>${o.dates[d].getDate()} ${MON[o.dates[d].getMonth()]}</small>` : ''}</div><div class="tt-lane">`;
       for (let m = A + 60 - (A % 60); m < B; m += 60) h += `<i class="tt-hr" style="left:${X(m)}"></i>`;
       for (const b of (o.bands && o.bands[d]) || []) if (b.s < B && b.e > A) h += `<div class="tt-bg" style="left:${X(b.s)};width:${W(b.s, b.e)}">${esc(b.label)}</div>`;
       if (o.noDays && o.noDays.includes(d)) h += '<div class="tt-rs" style="left:0;width:100%">Unavailable this day</div>';
@@ -43,8 +43,9 @@
   }
 
   /* senarai satu hari — untuk telefon */
-  function agendaHTML(o, d) {
-    const now = new Date(), nm = now.getHours() * 60 + now.getMinutes(), isToday = d === todayIdx();
+  function agendaHTML(o, d, isToday) {
+    const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+    if (isToday === undefined) isToday = d === todayIdx();
     const L = [...o.items.filter(i => i.d === d).map(i => ({ ...i, k: 0 })),
       ...(o.fixed || []).filter(f => f.d === d).map(f => ({ s: f.s, e: f.e, title: f.name, sub: 'Fixed slot', k: 1 }))]
       .filter(i => o.pm || i.s < 13 * 60 + 30).sort((a, b) => a.s - b.s);
@@ -59,6 +60,67 @@
       prev = Math.max(prev || 0, i.e);
     }
     return '<div class="ag">' + h + '</div>';
+  }
+
+  /* ---------- kalendar: hari / minggu / bulan ---------- */
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = (x.getDay() + 6) % 7; return addDays(x, -w); };
+  const wd = d => (d.getDay() + 6) % 7; // 0 = Isnin … 6 = Ahad
+  const fdate = d => `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]}, ${d.getDate()} ${MONL[d.getMonth()]} ${d.getFullYear()}`;
+
+  function calLabel(view, c) {
+    if (view === 'day') return fdate(c);
+    if (view === 'week') { const m = mondayOf(c), f = addDays(m, 4); return `${m.getDate()}${m.getMonth() !== f.getMonth() ? ' ' + MON[m.getMonth()] : ''} – ${f.getDate()} ${MON[f.getMonth()]} ${f.getFullYear()}`; }
+    return `${MONL[c.getMonth()]} ${c.getFullYear()}`;
+  }
+  function calBar(view, c) {
+    const v = (k, l) => `<button class="ib" type="button" data-view="${k}" aria-pressed="${view === k}">${l}</button>`;
+    return `<div class="calbar"><div class="seg"><button class="ib" type="button" data-step="-1" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ib" type="button" data-step="0">Today</button><button class="ib" type="button" data-step="1" aria-label="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
+      <h2 class="callabel">${calLabel(view, c)}</h2><div class="seg">${v('day', 'Day')}${v('week', 'Week')}${v('month', 'Month')}</div></div>`;
+  }
+  function stepDate(view, c, k) {
+    if (k === 0) return new Date();
+    if (view === 'day') { let x = addDays(c, k); while (wd(x) > 4) x = addDays(x, k); return x; }
+    if (view === 'week') return addDays(c, 7 * k);
+    return new Date(c.getFullYear(), c.getMonth() + k, 1);
+  }
+  const weekend = '<div class="empty"><b>Weekend</b>No classes on Saturday or Sunday.</div>';
+
+  function dayView(o, c) {
+    const d = wd(c);
+    return `<div class="dayview"><div class="dayhead"><b>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d]}</b><span>${c.getDate()}</span></div><div class="daybody">${d > 4 ? weekend : agendaHTML(o, d, sameDay(c, new Date()))}</div></div>`;
+  }
+  function weekView(o, c, mobile) {
+    const m = mondayOf(c), dates = [0, 1, 2, 3, 4].map(i => addDays(m, i));
+    if (!mobile) return `<div class="ttwrap"><div class="ttgrid">${gridHTML(Object.assign({}, o, { dates }))}</div></div>`;
+    return dates.map((x, i) => `<div class="wkday${sameDay(x, new Date()) ? ' today' : ''}"><h3><button type="button" data-goday="${x.toISOString()}">${DN[i]} <small>${x.getDate()} ${MON[x.getMonth()]}</small></button></h3>${agendaHTML(o, i, sameDay(x, new Date()))}</div>`).join('');
+  }
+  function monthView(o, c, mobile) {
+    const first = new Date(c.getFullYear(), c.getMonth(), 1), start = mondayOf(first), today = new Date();
+    let h = `<div class="mcal${mobile ? ' compact' : ''}"><div class="mhead">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<div>${x}</div>`).join('')}</div><div class="mgrid">`;
+    for (let i = 0; i < 42; i++) {
+      const x = addDays(start, i), d = wd(x), out = x.getMonth() !== c.getMonth();
+      if (i >= 35 && x.getMonth() !== c.getMonth() && wd(x) === 0) break;
+      const its = d < 5 ? o.items.filter(it => it.d === d && (o.pm || it.s < 13 * 60 + 30)).sort((a, b) => a.s - b.s) : [];
+      const fx = d < 5 ? (o.fixed || []).filter(f => f.d === d && (o.pm || f.s < 13 * 60 + 30)) : [];
+      h += `<button type="button" class="mc${d > 4 ? ' we' : ''}${out ? ' out' : ''}${sameDay(x, today) ? ' today' : ''}${sameDay(x, c) && mobile ? ' sel' : ''}" data-goday="${x.toISOString()}"><span class="mn">${x.getDate()}</span>`;
+      if (mobile) h += `<span class="dots">${its.slice(0, 5).map(it => `<b style="--c:${it.color || colorOf(it.title)}"></b>`).join('')}</span>`;
+      else { h += its.slice(0, 4).map(it => `<span class="mi" style="--c:${it.color || colorOf(it.title)}"><em>${fmt(it.s)}</em>${esc(it.title)}</span>`).join('');
+        const more = its.length - 4 + fx.length; if (more > 0) h += `<span class="mm">+${more} more</span>`; }
+      h += '</button>';
+    }
+    h += '</div></div>';
+    if (mobile) h += `<div class="msel"><h3>${fdate(c)}</h3>${wd(c) > 4 ? weekend : agendaHTML(o, wd(c), sameDay(c, new Date()))}</div>`;
+    return h;
+  }
+  /* o = spec, st = {view, cursor, pm, clickable, mobile} */
+  function calendarHTML(o, st) {
+    const oo = Object.assign({}, o, { pm: st.pm, clickable: st.clickable });
+    const body = st.view === 'day' ? dayView(oo, st.cursor) : st.view === 'month' ? monthView(oo, st.cursor, st.mobile) : weekView(oo, st.cursor, st.mobile);
+    return calBar(st.view, st.cursor) + body;
   }
 
   const PRINT_CSS = `:root{--c:#1F5FAE;--ink:#0E1B33;--muted:#5B6983;--faint:#8794AB;--line2:#C6D0E0;--line3:#E6EBF3;--crimson:#B3222B;--sans:'Plus Jakarta Sans',system-ui,sans-serif}
@@ -95,5 +157,5 @@ ${sections.map(s => `<section><div class="hd">${logo ? `<img src="${logo}" alt="
     document.body.appendChild(f);
   }
 
-  root.KMBV = { DN, DS, esc, fmt, colorOf, todayIdx, gridHTML, dayStrip, agendaHTML, printDoc, printOut };
+  root.KMBV = { DN, DS, esc, fmt, colorOf, todayIdx, gridHTML, dayStrip, agendaHTML, calendarHTML, stepDate, mondayOf, printDoc, printOut };
 })(typeof self !== 'undefined' ? self : this);

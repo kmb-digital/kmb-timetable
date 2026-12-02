@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=2">
+<link rel="stylesheet" href="kmb.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -96,7 +96,7 @@
 <div class="toast" data-toast></div>
 
 <script src="config.js?v=1"></script>
-<script src="view.js?v=2"></script>
+<script src="view.js?v=3"></script>
 <script src="core.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
@@ -115,7 +115,9 @@ const IC = {
   data: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
 };
 const MODES = [['kelas', 'Classes', 'Classes'], ['guru', 'Teachers', 'Teachers'], ['bilik', 'Rooms', 'Rooms'], ['semakan', 'Checks', 'Checks'], ['data', 'Data & bells', 'Data']];
-let D = null, M = null, E = null, snap = {}, why = {}, unplaced = [], srcName = '', mode = 'kelas', sel = {}, busy = false, pm = false, day = Math.max(0, V.todayIdx()), openTask = -1;
+let D = null, M = null, E = null, snap = {}, why = {}, unplaced = [], srcName = '', mode = 'kelas', sel = {}, busy = false, pm = false, openTask = -1, cursor = new Date();
+const MQ = matchMedia('(max-width:720px)');
+let view = mem.get('kmbj.aview') || (MQ.matches ? 'day' : 'week');
 
 /* ---------- data & penjanaan ---------- */
 function useData(data, name, savedSnap) {
@@ -197,9 +199,7 @@ function renderTT() {
   q('[data-title]').textContent = mode === 'kelas' ? 'Class ' + who : mode === 'guru' ? (sp.tch && sp.tch.full ? sp.tch.full : who) : who;
   q('[data-subtitle]').innerHTML = (mode === 'guru' && sp.tch && sp.tch.full ? `<span class="pill t">${esc(who)}</span>` : '') + (sp.cls ? `<span class="pill t">${esc(sp.cls.prog + ' ' + sp.cls.yr)}</span>` : '') +
     `<span class="pill">${sp.n} periods</span><span class="pill">${(sp.mins / 60).toFixed(1)} hrs/week</span>` + statusPill();
-  const counts = [0, 1, 2, 3, 4].map(d => sp.items.filter(i => i.d === d).length);
-  q('[data-content]').innerHTML = `<div class="ttwrap auto"><div class="ttgrid" data-grid>${V.gridHTML(Object.assign({ pm, clickable: true, selId: openTask }, sp))}</div></div>
-    <div class="agwrap auto"><div class="days">${V.dayStrip(day, counts)}</div>${V.agendaHTML(Object.assign({ pm, clickable: true }, sp), day)}</div>
+  q('[data-content]').innerHTML = V.calendarHTML(Object.assign({ selId: openTask }, sp), { view, cursor, pm, clickable: true, mobile: MQ.matches }) + `
     <div class="legend">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Break</span>' : ''}${sp.tch ? '<span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(179,34,43,.3) 3px 5px)"></i>Teacher blocked time</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Fixed slot</span><span>Click a card to move, swap or lock it. Locked cards stay put when you regenerate.</span></div>`;
 }
 const statusPill = () => unplaced.length ? `<span class="pill bad">${unplaced.length} unscheduled</span>` : `<span class="pill ok">No clashes</span>`;
@@ -384,7 +384,9 @@ document.addEventListener('click', e => {
   const m = t.closest('[data-mode]'); if (m) { location.hash = m.dataset.mode; return; }
   const card = t.closest('[data-t]'); if (card && !t.closest('[data-layer]')) { openPanel(+card.dataset.t); return; }
   if (t.closest('[data-close]') || t.matches('[data-scrim]')) { closePanel(); return; }
-  const dd = t.closest('[data-day]'); if (dd) { day = +dd.dataset.day; renderTT(); return; }
+  const vw = t.closest('[data-view]'); if (vw) { view = vw.dataset.view; mem.set('kmbj.aview', view); renderTT(); return; }
+  const st = t.closest('[data-step]'); if (st) { cursor = V.stepDate(view, cursor, +st.dataset.step); renderTT(); return; }
+  const gd = t.closest('[data-goday]'); if (gd) { cursor = new Date(gd.dataset.goday); if (!(view === 'month' && MQ.matches)) view = 'day'; renderTT(); return; }
   const pp = t.closest('[data-pm]'); if (pp) { pm = pp.dataset.pm === '1'; render(); return; }
   const g = t.closest('[data-g]'); if (g) { sel.guru = g.dataset.g; return; }
   const k = t.closest('[data-k]'); if (k) { sel.kelas = k.dataset.k; return; }
@@ -417,6 +419,7 @@ q('[data-up]').onchange = async ev => {
   ev.target.value = '';
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && q('[data-scrim]')) closePanel(); });
+MQ.addEventListener('change', () => D && E && render());
 addEventListener('hashchange', () => { if (q('[data-scrim]')) q('[data-layer]').innerHTML = ''; openTask = -1; render(); scrollTo(0, 0); });
 
 if (API) { q('[data-syncbtns]').hidden = false; q('[data-syncbtns]').style.display = 'flex'; q('[data-spub2]').hidden = false; loadFromSheet(); }

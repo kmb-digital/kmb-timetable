@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=2">
+<link rel="stylesheet" href="kmb.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -81,7 +81,7 @@
 <div class="toast" data-toast></div>
 
 <script src="config.js?v=1"></script>
-<script src="view.js?v=2"></script>
+<script src="view.js?v=3"></script>
 <script>
 {
 const V = window.KMBV, esc = V.esc, q = s => document.querySelector(s);
@@ -94,7 +94,8 @@ const IC = {
   bilik: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20M14 12h.01"/></svg>'
 };
 const LBL = { guru: 'Teachers', kelas: 'Classes', bilik: 'Rooms' };
-let P = null, mode = 'guru', sel = '', pm = false, day = Math.max(0, V.todayIdx()), pq = '';
+const MQ = matchMedia('(max-width:720px)');
+let P = null, mode = 'guru', sel = '', pm = false, pq = '', cursor = new Date(), view = mem.get('kmbj.view') || (MQ.matches ? 'day' : 'week');
 
 function names() {
   if (mode === 'guru') return Object.keys(P.teachers).sort().map(n => [n, P.teachers[n] && P.teachers[n] !== n ? P.teachers[n] : '']);
@@ -151,9 +152,7 @@ function renderView() {
   document.querySelectorAll('[data-pm]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pm === +pm)));
   q('[data-title]').textContent = sp.title;
   q('[data-subtitle]').innerHTML = `${mode === 'guru' && sp.title !== sel ? `<span class="pill t">${esc(sel)}</span>` : ''}${sp.cls ? `<span class="pill t">${esc(sp.cls.prog + ' ' + sp.cls.yr)}</span>` : ''}<span class="pill">${sp.n} periods</span><span class="pill">${(sp.mins / 60).toFixed(1)} hrs/week</span>`;
-  const counts = [0, 1, 2, 3, 4].map(d => sp.items.filter(i => i.d === d).length);
-  q('[data-content]').innerHTML = `<div class="ttwrap auto"><div class="ttgrid">${V.gridHTML(Object.assign({ pm }, sp))}</div></div>
-    <div class="agwrap auto"><div class="days" data-days>${V.dayStrip(day, counts)}</div>${V.agendaHTML(Object.assign({ pm }, sp), day)}</div>
+  q('[data-content]').innerHTML = V.calendarHTML(sp, { view, cursor, pm, mobile: MQ.matches }) + `
     <div class="legend desk-only">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Break</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Fixed slot</span><span>Cards are placed at their real clock times.</span></div>`;
 }
 function render() {
@@ -168,7 +167,9 @@ function render() {
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-mode]'); if (m) { location.hash = m.dataset.mode; return; }
   const p = e.target.closest('[data-p]'); if (p) { mem.set('kmbj.guru.' + mode, p.dataset.p); pq = ''; render(); scrollTo(0, 0); return; }
-  const d = e.target.closest('[data-day]'); if (d) { day = +d.dataset.day; renderView(); return; }
+  const vw = e.target.closest('[data-view]'); if (vw) { view = vw.dataset.view; mem.set('kmbj.view', view); renderView(); return; }
+  const st = e.target.closest('[data-step]'); if (st) { cursor = V.stepDate(view, cursor, +st.dataset.step); renderView(); return; }
+  const gd = e.target.closest('[data-goday]'); if (gd) { cursor = new Date(gd.dataset.goday); if (!(view === 'month' && MQ.matches)) view = 'day'; renderView(); return; }
   const t = e.target.closest('[data-pm]'); if (t) { pm = t.dataset.pm === '1'; renderView(); return; }
   if (e.target.closest('[data-change]')) { mem.set('kmbj.guru.' + mode, ''); render(); return; }
   if (e.target.closest('[data-print]')) { const sp = spec(mode, sel);
@@ -176,6 +177,7 @@ document.addEventListener('click', e => {
 });
 q('[data-pick]').onchange = e => { sel = e.target.value; mem.set('kmbj.guru.' + mode, sel); renderView(); };
 addEventListener('hashchange', () => P && render());
+MQ.addEventListener('change', () => P && sel && renderView());
 
 function fail(title, msg) {
   q('[data-title]').textContent = title;
