@@ -118,7 +118,8 @@
       if (!name || s == null || e == null || !days.length) continue;
       const yrs = (U(r[1]).match(/Y[12]/g) || ['Y1', 'Y2']);
       const prog = U(r[9]) || 'SEMUA';
-      const cls = U(r[2]) === 'SEMUA' || !S(r[2])
+      const cls = /^(TIADA|-)$/.test(U(r[2])) ? [] // sekatan guru sahaja, tiada kelas terlibat
+        : U(r[2]) === 'SEMUA' || !S(r[2])
         ? Object.values(classes).filter(c => yrs.includes(c.yr) && (prog === 'SEMUA' || c.prog === prog)).map(c => c.code)
         : split(r[2]);
       const tch = U(r[3]) === 'SEMUA' ? Object.keys(teachers) : split(r[3]);
