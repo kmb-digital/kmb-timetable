@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F2247">
-<title>Penjana Jadual · Kolej MARA Banting</title>
+<title>Timetable Generator · Kolej MARA Banting</title>
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jadual KMB">
+<meta name="apple-mobile-web-app-title" content="KMB Timetable">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kolej MARA Banting">
-<meta property="og:title" content="Penjana Jadual Waktu KMB">
-<meta property="og:description" content="Jana jadual waktu IB & FET tanpa pertindihan — untuk penyelaras jadual.">
+<meta property="og:title" content="KMB Timetable Generator">
+<meta property="og:description" content="Generate clash-free IB & FET timetables — for the timetable coordinator.">
 <meta property="og:image" content="https://kmb-digital.github.io/kmb-timetable/thumb.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,55 +24,55 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=1">
+<link rel="stylesheet" href="kmb.css?v=2">
 </head>
 <body>
 <div class="app">
-  <aside class="side" aria-label="Navigasi">
+  <aside class="side" aria-label="Navigation">
     <div class="brand">
       <div class="mark" aria-hidden="true"><img src="logo.webp" alt=""></div>
-      <div class="brand-text"><span class="brand-name">Penjana Jadual</span><span class="brand-sub">Penyelaras · Kolej MARA Banting</span></div>
+      <div class="brand-text"><span class="brand-name">Timetable Generator</span><span class="brand-sub">Coordinator · Kolej MARA Banting</span></div>
     </div>
     <nav class="nav" data-nav></nav>
     <div class="side-foot">
-      <div class="who" data-who><span class="who-l">Google Sheet</span><span class="st"><i></i><span data-sync>Memuatkan…</span></span></div>
+      <div class="who" data-who><span class="who-l">Google Sheet</span><span class="st"><i></i><span data-sync>Loading…</span></span></div>
       <div class="sync-btns" data-syncbtns hidden style="display:flex;flex-direction:column;gap:8px">
-        <button class="sbtn" type="button" data-sload>Muat dari Sheet</button>
-        <button class="sbtn" type="button" data-ssave>Simpan draf</button>
-        <button class="sbtn pri" type="button" data-spub>Terbitkan kepada guru</button>
+        <button class="sbtn" type="button" data-sload>Load from Sheet</button>
+        <button class="sbtn" type="button" data-ssave>Save draft</button>
+        <button class="sbtn pri" type="button" data-spub>Publish to teachers</button>
       </div>
-      <a class="sbtn" href="index.html" target="_blank" rel="noopener">Paparan guru ↗</a>
+      <a class="sbtn" href="index.html" target="_blank" rel="noopener">Teacher view ↗</a>
     </div>
   </aside>
 
   <div class="main">
     <div class="mtop">
       <div class="mark" aria-hidden="true"><img src="logo.webp" alt=""></div>
-      <div class="brand-text"><span class="brand-name">Penjana Jadual</span><span class="brand-sub" data-msync>Penyelaras · KMB</span></div>
-      <button class="sbtn pri" type="button" data-spub2 hidden>Terbit</button>
+      <div class="brand-text"><span class="brand-name">Timetable Generator</span><span class="brand-sub" data-msync>Coordinator · KMB</span></div>
+      <button class="sbtn pri" type="button" data-spub2 hidden>Publish</button>
     </div>
 
     <header class="top">
-      <div class="ttl"><h1 data-title>Memuatkan…</h1><div class="sub" data-subtitle></div></div>
+      <div class="ttl"><h1 data-title>Loading…</h1><div class="sub" data-subtitle></div></div>
       <div class="ctl">
         <div class="seg" data-pager>
-          <button class="ib" type="button" data-prev aria-label="Sebelum"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-          <button class="ib" type="button" data-next aria-label="Seterusnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+          <button class="ib" type="button" data-prev aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button class="ib" type="button" data-next aria-label="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         </div>
-        <select class="pick" data-pick aria-label="Pilih"></select>
-        <div class="seg" role="group" aria-label="Julat masa" data-pmseg>
-          <button class="ib" type="button" data-pm="0" aria-pressed="true">Pagi</button>
-          <button class="ib" type="button" data-pm="1" aria-pressed="false">Sehari</button>
+        <select class="pick" data-pick aria-label="Select"></select>
+        <div class="seg" role="group" aria-label="Time range" data-pmseg>
+          <button class="ib" type="button" data-pm="0" aria-pressed="true">Morning</button>
+          <button class="ib" type="button" data-pm="1" aria-pressed="false">Full day</button>
         </div>
-        <button class="btn pri" type="button" data-gen disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Jana semula</span></button>
+        <button class="btn pri" type="button" data-gen disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Regenerate</span></button>
         <div class="menu-wrap">
-          <button class="btn" type="button" data-menubtn aria-haspopup="true" aria-label="Lagi"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          <button class="btn" type="button" data-menubtn aria-haspopup="true" aria-label="More"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
           <div class="menu" data-menu hidden>
-            <button type="button" data-print1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span>Cetak paparan ini<small>A4 landskap / PDF</small></span></button>
-            <button type="button" data-printall><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span>Cetak semua<small>Satu halaman setiap guru/kelas/bilik</small></span></button>
-            <button type="button" data-xlsx><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Muat turun Excel<small>Senarai penuh + belum dijadual</small></span></button>
-            <label><input type="file" accept=".xlsx" data-up><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span>Muat naik template<small>Uji fail .xlsx tanpa ubah Google Sheet</small></span></label>
-            <button type="button" data-key><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg><span>Kunci admin<small>Untuk simpan & terbit</small></span></button>
+            <button type="button" data-print1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span>Print this view<small>A4 landscape / PDF</small></span></button>
+            <button type="button" data-printall><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span>Print all<small>One page per teacher/class/room</small></span></button>
+            <button type="button" data-xlsx><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Download Excel<small>Full list + unscheduled</small></span></button>
+            <label><input type="file" accept=".xlsx" data-up><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span>Upload template<small>Test an .xlsx without changing the Google Sheet</small></span></label>
+            <button type="button" data-key><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg><span>Admin key<small>Needed to save & publish</small></span></button>
           </div>
         </div>
       </div>
@@ -80,14 +80,14 @@
     <div class="progress"><i data-pg></i></div>
 
     <main class="content" data-content>
-      <div class="loading"><div class="spin"></div>Memuatkan data…</div>
+      <div class="loading"><div class="spin"></div>Loading data…</div>
     </main>
     <footer class="credit">
       <img src="logo.webp" alt="Kolej MARA Banting">
-      <span>Dibangunkan oleh</span>
-      <b>Unit Digitalisasi Pengajaran &amp; Pembelajaran</b>
-      <span>untuk</span>
-      <b>Unit Hal Ehwal Akademik</b>
+      <span>Developed by</span>
+      <b>Digitalisation in Teaching &amp; Learning Unit</b>
+      <span>for</span>
+      <b>Academic Affairs Unit</b>
     </footer>
   </div>
 </div>
@@ -96,8 +96,8 @@
 <div class="toast" data-toast></div>
 
 <script src="config.js?v=1"></script>
-<script src="view.js?v=1"></script>
-<script src="core.js?v=1"></script>
+<script src="view.js?v=2"></script>
+<script src="core.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 {
@@ -114,7 +114,7 @@ const IC = {
   semakan: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
   data: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
 };
-const MODES = [['kelas', 'Jadual kelas', 'Kelas'], ['guru', 'Jadual guru', 'Guru'], ['bilik', 'Jadual bilik', 'Bilik'], ['semakan', 'Semakan', 'Semakan'], ['data', 'Data & loceng', 'Data']];
+const MODES = [['kelas', 'Classes', 'Classes'], ['guru', 'Teachers', 'Teachers'], ['bilik', 'Rooms', 'Rooms'], ['semakan', 'Checks', 'Checks'], ['data', 'Data & bells', 'Data']];
 let D = null, M = null, E = null, snap = {}, why = {}, unplaced = [], srcName = '', mode = 'kelas', sel = {}, busy = false, pm = false, day = Math.max(0, V.todayIdx()), openTask = -1;
 
 /* ---------- data & penjanaan ---------- */
@@ -123,7 +123,7 @@ function useData(data, name, savedSnap) {
   q('[data-gen]').disabled = false;
   if (savedSnap) {
     applySnap(savedSnap, {}); render();
-    if (unplaced.length) { toast(`${unplaced.length} unit baharu/berubah — melengkapkan jadual`); generate(true); }
+    if (unplaced.length) { toast(`${unplaced.length} new/changed units — completing the timetable`); generate(true); }
   } else generate(false);
 }
 function applySnap(s, w) {
@@ -133,18 +133,18 @@ function applySnap(s, w) {
 }
 function generate(keepAll) {
   if (busy) return; busy = true;
-  const g = q('[data-gen]'); g.disabled = true; g.querySelector('span').textContent = 'Menjana…';
+  const g = q('[data-gen]'); g.disabled = true; g.querySelector('span').textContent = 'Generating…';
   const locked = {}; for (const [k, v] of Object.entries(snap)) if (keepAll === true || v.lock) locked[k] = v;
   const t0 = performance.now(), pg = q('[data-pg]');
   const done = res => {
-    busy = false; g.disabled = false; g.querySelector('span').textContent = 'Jana semula'; pg.style.width = '100%';
+    busy = false; g.disabled = false; g.querySelector('span').textContent = 'Regenerate'; pg.style.width = '100%';
     applySnap(res.snap, res.why); render();
-    toast(`Siap dalam ${((performance.now() - t0) / 1000).toFixed(1)} s · ${unplaced.length ? unplaced.length + ' unit belum dapat dijadual' : 'semua unit dijadual tanpa pertindihan'}`);
+    toast(`Done in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${unplaced.length ? unplaced.length + ' units could not be scheduled' : 'all units scheduled with no clashes'}`);
     setTimeout(() => pg.style.width = '0', 900);
   };
   const opts = { locked, seed: (Math.random() * 1e6) | 0, tries: 4, maxIter: 40000 };
   try {
-    const w = new Worker('core.js?v=1');
+    const w = new Worker('core.js?v=2');
     w.onmessage = ev => { if (ev.data.type === 'progress') pg.style.width = (100 * ev.data.k / ev.data.n) + '%'; else { w.terminate(); done(ev.data.res); } };
     w.onerror = () => { w.terminate(); done(K.run(D, opts)); };
     w.postMessage({ data: D, opts });
@@ -176,7 +176,7 @@ function spec(md, who) {
   for (const f of D.fixed) if (md === 'kelas' ? f.classes.includes(who) : md === 'guru' ? f.teachers.includes(who) : f.room === who)
     for (const d of f.days) fixed.push({ d, s: f.s, e: f.e, name: f.name });
   const cls = md === 'kelas' ? D.classes[who] : null, bell = cls ? D.bells[cls.prog + '|' + cls.yr] : null;
-  const bands = bell ? bell.map(dd => dd.filter(b => b.type !== 'KELAS').map(b => ({ s: b.s, e: b.e, label: b.type === 'REHAT' ? 'Rehat' : b.code }))) : null;
+  const bands = bell ? bell.map(dd => dd.filter(b => b.type !== 'KELAS').map(b => ({ s: b.s, e: b.e, label: b.type === 'REHAT' ? 'Break' : b.code }))) : null;
   const tch = md === 'guru' ? D.teachers[who] : null;
   return { items, fixed, bands, restr: tch ? tch.restr : [], noDays: tch ? tch.noDays : [], n, mins, cls, tch };
 }
@@ -194,18 +194,18 @@ function renderTT() {
   q('[data-pick]').innerHTML = list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
   q('[data-pick]').value = who;
   const sp = spec(mode, who);
-  q('[data-title]').textContent = mode === 'kelas' ? 'Kelas ' + who : mode === 'guru' ? (sp.tch && sp.tch.full ? sp.tch.full : who) : who;
+  q('[data-title]').textContent = mode === 'kelas' ? 'Class ' + who : mode === 'guru' ? (sp.tch && sp.tch.full ? sp.tch.full : who) : who;
   q('[data-subtitle]').innerHTML = (mode === 'guru' && sp.tch && sp.tch.full ? `<span class="pill t">${esc(who)}</span>` : '') + (sp.cls ? `<span class="pill t">${esc(sp.cls.prog + ' ' + sp.cls.yr)}</span>` : '') +
-    `<span class="pill">${sp.n} period</span><span class="pill">${(sp.mins / 60).toFixed(1)} jam seminggu</span>` + statusPill();
+    `<span class="pill">${sp.n} periods</span><span class="pill">${(sp.mins / 60).toFixed(1)} hrs/week</span>` + statusPill();
   const counts = [0, 1, 2, 3, 4].map(d => sp.items.filter(i => i.d === d).length);
   q('[data-content]').innerHTML = `<div class="ttwrap auto"><div class="ttgrid" data-grid>${V.gridHTML(Object.assign({ pm, clickable: true, selId: openTask }, sp))}</div></div>
     <div class="agwrap auto"><div class="days">${V.dayStrip(day, counts)}</div>${V.agendaHTML(Object.assign({ pm, clickable: true }, sp), day)}</div>
-    <div class="legend">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Rehat</span>' : ''}${sp.tch ? '<span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(179,34,43,.3) 3px 5px)"></i>Sekatan masa guru</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Slot tetap</span><span>Klik kad untuk pindah, tukar atau kunci. Kad berkunci kekal semasa jana semula.</span></div>`;
+    <div class="legend">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Break</span>' : ''}${sp.tch ? '<span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(179,34,43,.3) 3px 5px)"></i>Teacher blocked time</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Fixed slot</span><span>Click a card to move, swap or lock it. Locked cards stay put when you regenerate.</span></div>`;
 }
-const statusPill = () => unplaced.length ? `<span class="pill bad">${unplaced.length} belum dijadual</span>` : `<span class="pill ok">Tiada pertindihan</span>`;
+const statusPill = () => unplaced.length ? `<span class="pill bad">${unplaced.length} unscheduled</span>` : `<span class="pill ok">No clashes</span>`;
 
 function renderChk() {
-  q('[data-title]').textContent = 'Semakan';
+  q('[data-title]').textContent = 'Checks';
   q('[data-subtitle]').innerHTML = `<span class="pill">${esc(srcName)}</span>` + statusPill();
   const L = lessons(), tl = {};
   for (const l of L) { const seen = new Set(); for (const r of l.rows) for (const t of r.teachers) {
@@ -215,45 +215,45 @@ function renderChk() {
   const slots = c => { const k = D.classes[c]; const b = k && D.bells[k.prog + '|' + k.yr]; return b ? b.reduce((s, d) => s + d.filter(x => x.type === 'KELAS').length, 0) : 0; };
   const locked = Object.values(snap).filter(v => v.lock).length;
   let h = `<div class="kpis">
-    <div class="kpi ${unplaced.length ? '' : 'ok'}"><div class="num">${M.tasks.length - unplaced.length}</div><div><b>Unit dijadual</b><span>daripada ${M.tasks.length} unit pengajaran</span></div></div>
-    <div class="kpi ${unplaced.length ? 'bad' : 'ok'}"><div class="num">${unplaced.length}</div><div><b>Belum dijadual</b><span>${unplaced.length ? 'lihat sebab di bawah' : 'semua berjaya'}</span></div></div>
-    <div class="kpi ${D.warnings.length ? 'bad' : 'ok'}"><div class="num">${D.warnings.length}</div><div><b>Amaran data</b><span>semak tab dalam Google Sheet</span></div></div>
-    <div class="kpi"><div class="num">${locked}</div><div><b>Dikunci</b><span>kekal semasa jana semula</span></div></div></div>`;
-  h += '<div class="sec-h"><h2>Belum dijadual</h2></div>';
+    <div class="kpi ${unplaced.length ? '' : 'ok'}"><div class="num">${M.tasks.length - unplaced.length}</div><div><b>Units scheduled</b><span>out of ${M.tasks.length} teaching units</span></div></div>
+    <div class="kpi ${unplaced.length ? 'bad' : 'ok'}"><div class="num">${unplaced.length}</div><div><b>Unscheduled</b><span>${unplaced.length ? 'see reasons below' : 'all placed'}</span></div></div>
+    <div class="kpi ${D.warnings.length ? 'bad' : 'ok'}"><div class="num">${D.warnings.length}</div><div><b>Data warnings</b><span>check the tabs in the Google Sheet</span></div></div>
+    <div class="kpi"><div class="num">${locked}</div><div><b>Locked</b><span>kept when regenerating</span></div></div></div>`;
+  h += '<div class="sec-h"><h2>Unscheduled</h2></div>';
   if (unplaced.length) {
-    h += '<div class="scroll"><table class="tbl stack"><thead><tr><th>Subjek</th><th>Kelas</th><th>Guru</th><th class="n">Period</th><th>Sebab utama</th><th></th></tr></thead><tbody>';
+    h += '<div class="scroll"><table class="tbl stack"><thead><tr><th>Subject</th><th>Class</th><th>Teacher</th><th class="n">Periods</th><th>Main reasons</th><th></th></tr></thead><tbody>';
     for (const k of unplaced) { const t = M.tasks.find(x => x.key === k); const w = why[k] || E.explain(t.id);
       const top = Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([r, n]) => `${esc(r)} (${n})`).join('<br>');
-      h += `<tr><td data-l="Subjek"><b>${esc(t.rows.map(i => D.assigns[i].subj).join(' · '))}</b></td><td data-l="Kelas">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].classes))].join('/'))}</td><td data-l="Guru">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].teachers))].join(', '))}</td><td class="n" data-l="Period">${t.len}</td><td data-l="Sebab">${top}</td><td><button class="btn" type="button" data-t="${t.id}">Buka</button></td></tr>`; }
+      h += `<tr><td data-l="Subject"><b>${esc(t.rows.map(i => D.assigns[i].subj).join(' · '))}</b></td><td data-l="Class">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].classes))].join('/'))}</td><td data-l="Teacher">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].teachers))].join(', '))}</td><td class="n" data-l="Periods">${t.len}</td><td data-l="Reasons">${top}</td><td><button class="btn" type="button" data-t="${t.id}">Open</button></td></tr>`; }
     h += '</tbody></table></div>';
-  } else h += '<div class="empty"><b>Tiada</b>Semua unit dijadual tanpa pertindihan guru, kelas, bilik, sekatan masa dan slot tetap.</div>';
-  h += '<div class="sec-h"><h2>Amaran data</h2></div>' + (D.warnings.length ? `<ul class="warnlist">${D.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<div class="empty"><b>Tiada amaran</b>Semua kelas, guru, subjek dan bilik dalam 7_AGIHAN wujud dalam tab masing-masing.</div>');
-  h += `<div class="sec-h"><h2>Beban guru</h2><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-tq placeholder="Cari guru…"></label></div>
-    <div class="scroll"><table class="tbl stack" data-tload><thead><tr><th>Guru</th><th>Nama penuh</th><th>Program</th><th class="n">Period</th><th class="n">Jam/minggu</th><th class="n">Hari paling padat</th><th>Sekatan</th></tr></thead><tbody>`;
+  } else h += '<div class="empty"><b>None</b>Every unit is scheduled with no teacher, class, room, blocked-time or fixed-slot clashes.</div>';
+  h += '<div class="sec-h"><h2>Data warnings</h2></div>' + (D.warnings.length ? `<ul class="warnlist">${D.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<div class="empty"><b>No warnings</b>Every class, teacher, subject and room in 7_AGIHAN exists in its own tab.</div>');
+  h += `<div class="sec-h"><h2>Teacher load</h2><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-tq placeholder="Search teachers…"></label></div>
+    <div class="scroll"><table class="tbl stack" data-tload><thead><tr><th>Teacher</th><th>Full name</th><th>Programme</th><th class="n">Periods</th><th class="n">Hrs/week</th><th class="n">Busiest day</th><th>Blocked</th></tr></thead><tbody>`;
   for (const t of Object.values(D.teachers).sort((a, b) => ((tl[b.name] || {}).m || 0) - ((tl[a.name] || {}).m || 0))) {
     const o = tl[t.name] || { p: 0, m: 0, day: [0, 0, 0, 0, 0], prog: new Set() }, mx = Math.max(...o.day), md = o.day.indexOf(mx);
-    h += `<tr><td data-l="Guru"><a href="#guru" data-g="${esc(t.name)}">${esc(t.name)}</a></td><td data-l="Nama">${esc(t.full)}</td><td data-l="Program">${o.prog.size > 1 ? `<span class="tag hot">${esc([...o.prog].join(' + '))}</span>` : esc([...o.prog].join('') || '—')}</td><td class="n" data-l="Period">${o.p}</td><td class="n" data-l="Jam">${(o.m / 60).toFixed(1)}</td><td class="n" data-l="Padat">${mx ? `${DN[md]} · ${(mx / 60).toFixed(1)} j` : '—'}</td><td data-l="Sekatan">${t.restr.map(([s, e]) => `<span class="tag">${fmt(s)}–${fmt(e)}</span>`).join('')}${t.noDays.map(d => `<span class="tag">${DN[d]}</span>`).join('')}</td></tr>`;
+    h += `<tr><td data-l="Teacher"><a href="#guru" data-g="${esc(t.name)}">${esc(t.name)}</a></td><td data-l="Name">${esc(t.full)}</td><td data-l="Programme">${o.prog.size > 1 ? `<span class="tag hot">${esc([...o.prog].join(' + '))}</span>` : esc([...o.prog].join('') || '—')}</td><td class="n" data-l="Periods">${o.p}</td><td class="n" data-l="Hrs">${(o.m / 60).toFixed(1)}</td><td class="n" data-l="Busiest">${mx ? `${DN[md]} · ${(mx / 60).toFixed(1)} h` : '—'}</td><td data-l="Blocked">${t.restr.map(([s, e]) => `<span class="tag">${fmt(s)}–${fmt(e)}</span>`).join('')}${t.noDays.map(d => `<span class="tag">${DN[d]}</span>`).join('')}</td></tr>`;
   }
-  h += '</tbody></table></div><div class="sec-h"><h2>Kelas</h2></div><div class="scroll"><table class="tbl stack"><thead><tr><th>Kelas</th><th>Program</th><th class="n">Period diisi</th><th class="n">Slot kelas</th><th class="n">Kosong</th></tr></thead><tbody>';
+  h += '</tbody></table></div><div class="sec-h"><h2>Classes</h2></div><div class="scroll"><table class="tbl stack"><thead><tr><th>Class</th><th>Programme</th><th class="n">Periods filled</th><th class="n">Class slots</th><th class="n">Free</th></tr></thead><tbody>';
   for (const c of Object.values(D.classes)) { let p = 0; for (const l of L) if (l.rows.some(r => r.classes.includes(c.code))) p += l.t.len; const tot = slots(c.code);
-    h += `<tr><td data-l="Kelas"><a href="#kelas" data-k="${esc(c.code)}">${esc(c.code)}</a></td><td data-l="Program"><span class="tag ${c.prog === 'FET' ? 'fet' : c.yr.toLowerCase()}">${esc(c.prog + ' ' + c.yr)}</span></td><td class="n" data-l="Diisi">${p}</td><td class="n" data-l="Slot">${tot}</td><td class="n" data-l="Kosong">${tot - p}</td></tr>`; }
+    h += `<tr><td data-l="Class"><a href="#kelas" data-k="${esc(c.code)}">${esc(c.code)}</a></td><td data-l="Programme"><span class="tag ${c.prog === 'FET' ? 'fet' : c.yr.toLowerCase()}">${esc(c.prog + ' ' + c.yr)}</span></td><td class="n" data-l="Filled">${p}</td><td class="n" data-l="Slots">${tot}</td><td class="n" data-l="Free">${tot - p}</td></tr>`; }
   q('[data-content]').innerHTML = h + '</tbody></table></div>';
   const tq = q('[data-tq]'); tq.oninput = () => { const s = tq.value.toLowerCase(); for (const tr of q('[data-tload]').tBodies[0].rows) tr.hidden = !tr.textContent.toLowerCase().includes(s); };
 }
 function renderData() {
-  q('[data-title]').textContent = 'Data & loceng';
-  q('[data-subtitle]').innerHTML = `<span class="pill">${esc(srcName)}</span><span class="pill">${Object.keys(D.classes).length} kelas</span><span class="pill">${Object.keys(D.teachers).length} guru</span><span class="pill">${D.assigns.length} agihan</span>`;
-  let h = '<div class="notice">Setiap program dan tahun ada loceng sendiri. Pertindihan disemak ikut masa sebenar — P3 IB Y1 (09:40–10:30) dan P3 IB Y2 (10:10–11:00) dikira bertindih 20 minit.</div><div class="kpis">';
+  q('[data-title]').textContent = 'Data & bells';
+  q('[data-subtitle]').innerHTML = `<span class="pill">${esc(srcName)}</span><span class="pill">${Object.keys(D.classes).length} classes</span><span class="pill">${Object.keys(D.teachers).length} teachers</span><span class="pill">${D.assigns.length} assignments</span>`;
+  let h = '<div class="notice">Each programme and year has its own bell schedule. Clashes are checked by real clock time — IB Y1 P3 (09:40–10:30) and IB Y2 P3 (10:10–11:00) count as a 20-minute overlap.</div><div class="kpis">';
   for (const [k, days] of Object.entries(D.bells)) {
     const [p, y] = k.split('|'), nk = days.reduce((s, d) => s + d.filter(x => x.type === 'KELAS').length, 0), n = Object.values(D.classes).filter(c => c.prog === p && c.yr === y).length;
-    h += `<div class="card"><h3>${esc(p)} ${esc(y)}</h3><div class="cs">${n} kelas · ${nk} slot kelas seminggu</div><table class="tbl"><tbody>${days[0].filter(x => x.s < 14 * 60).map(x => `<tr><td>${esc(x.type === 'REHAT' ? 'Rehat' : x.code)}</td><td class="n">${fmt(x.s)}–${fmt(x.e)}</td></tr>`).join('')}</tbody></table></div>`;
+    h += `<div class="card"><h3>${esc(p)} ${esc(y)}</h3><div class="cs">${n} classes · ${nk} class slots a week</div><table class="tbl"><tbody>${days[0].filter(x => x.s < 14 * 60).map(x => `<tr><td>${esc(x.type === 'REHAT' ? 'Break' : x.code)}</td><td class="n">${fmt(x.s)}–${fmt(x.e)}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  h += `</div><div class="sec-h"><h2>Aliran kerja</h2></div><div class="card"><ol class="steps">
-    <li>Kemas kini data dalam Google Sheet (tab 1–8), atau minta Unit Jadual Waktu mengisi template.</li>
-    <li>Tekan <b>Muat dari Sheet</b>. Jadual dijana automatik.</li>
-    <li>Buka <b>Semakan</b>: betulkan amaran data dan unit yang belum dijadual, kemudian muat semula.</li>
-    <li>Klik kad untuk pindah, tukar atau kunci. Tekan <b>Jana semula</b> bila perlu — kad berkunci kekal.</li>
-    <li><b>Simpan draf</b> untuk sambung kemudian, atau <b>Terbitkan kepada guru</b>.</li></ol></div>`;
+  h += `</div><div class="sec-h"><h2>Workflow</h2></div><div class="card"><ol class="steps">
+    <li>Update the data in the Google Sheet (tabs 1–8), or ask the Timetable Unit to fill in the template.</li>
+    <li>Press <b>Load from Sheet</b>. The timetable is generated automatically.</li>
+    <li>Open <b>Checks</b>: fix data warnings and unscheduled units, then reload.</li>
+    <li>Click a card to move, swap or lock it. Press <b>Regenerate</b> when needed — locked cards stay.</li>
+    <li><b>Save draft</b> to continue later, or <b>Publish to teachers</b>.</li></ol></div>`;
   q('[data-content]').innerHTML = h;
 }
 function render() {
@@ -285,26 +285,26 @@ function openPanel(tid) {
     E.doPlace(tid, p); E.doPlace(ot, op);
   }
   let h = `<div class="scrim" data-scrim><div class="dlg" role="dialog" aria-modal="true"><div class="dlg-h"><h3>${esc(rows.map(r => r.subj).join(' · '))}</h3><button class="x" type="button" data-close aria-label="Tutup">✕</button></div>
-    <p style="color:var(--muted)">${rows.map(r => `${esc(r.subj)} · ${esc(r.classes.join('/'))} · ${esc(r.teachers.join(', ') || 'tiada guru')}${r.room ? ' · ' + esc(r.room) : ''}`).join('<br>')}</p>
-    <p>${cur ? `Sekarang: <b>${DN[cur.d]} ${fmt(cur.s)}–${fmt(cur.e)}</b> <span class="tag">${esc(cur.codes.join('+'))}</span>` : '<b style="color:var(--crimson)">Belum dijadual</b>'}
-      <button class="btn${E.locked[tid] ? ' navy' : ''}" type="button" data-lock style="margin-left:8px;height:34px">${E.locked[tid] ? '🔒 Buka kunci' : 'Kunci di sini'}</button></p>
-    <p style="font-size:12.5px;color:var(--muted)"><b style="color:#14523A">Hijau</b> boleh pindah terus · <b style="color:#6B4A07">Kuning ⇄</b> boleh tukar dengan kelas lain · kelabu: sebab tidak boleh.</p><div class="slots">`;
+    <p style="color:var(--muted)">${rows.map(r => `${esc(r.subj)} · ${esc(r.classes.join('/'))} · ${esc(r.teachers.join(', ') || 'no teacher')}${r.room ? ' · ' + esc(r.room) : ''}`).join('<br>')}</p>
+    <p>${cur ? `Current slot: <b>${DN[cur.d]} ${fmt(cur.s)}–${fmt(cur.e)}</b> <span class="tag">${esc(cur.codes.join('+'))}</span>` : '<b style="color:var(--crimson)">Unscheduled</b>'}
+      <button class="btn${E.locked[tid] ? ' navy' : ''}" type="button" data-lock style="margin-left:8px;height:34px">${E.locked[tid] ? '🔒 Unlock' : 'Lock here'}</button></p>
+    <p style="font-size:12.5px;color:var(--muted)"><b style="color:#14523A">Green</b> move directly · <b style="color:#6B4A07">Yellow ⇄</b> swap with another class · grey: reason it can't go there.</p><div class="slots">`;
   for (let d = 0; d < 5; d++) {
     h += `<div><h4>${DN[d]}</h4>`;
     for (const o of opts.filter(o => o.d === d)) {
       const isCur = cur && o.d === cur.d && o.s === cur.s;
-      if (o.swap && !isCur) { h += `<button class="sw" type="button" data-sw="${o.p}" title="${esc('Tukar dengan ' + nameOf(o.swap.ot))}">${fmt(o.s)}–${fmt(o.e)}<span>⇄ ${esc(nameOf(o.swap.ot).slice(0, 30))}</span></button>`; continue; }
-      const why_ = o.blocked ? 'sekatan / slot tetap' : o.limit ? 'had sehari' : o.clashWith.length ? nameOf(o.clashWith[0]) + (o.clashWith.length > 1 ? ` +${o.clashWith.length - 1}` : '') : '';
+      if (o.swap && !isCur) { h += `<button class="sw" type="button" data-sw="${o.p}" title="${esc('Swap with ' + nameOf(o.swap.ot))}">${fmt(o.s)}–${fmt(o.e)}<span>⇄ ${esc(nameOf(o.swap.ot).slice(0, 30))}</span></button>`; continue; }
+      const why_ = o.blocked ? 'blocked / fixed slot' : o.limit ? 'daily limit' : o.clashWith.length ? nameOf(o.clashWith[0]) + (o.clashWith.length > 1 ? ` +${o.clashWith.length - 1}` : '') : '';
       h += `<button class="${isCur ? 'cur' : o.ok ? 'ok' : ''}" type="button" data-p="${o.p}" ${o.ok && !isCur ? '' : 'disabled'} title="${esc(why_)}">${fmt(o.s)}–${fmt(o.e)}${!o.ok && !isCur ? `<span>${esc(why_.slice(0, 32))}</span>` : ''}</button>`;
     }
     h += '</div>';
   }
   q('[data-layer]').innerHTML = h + '</div></div></div>';
   const lay = q('[data-layer]');
-  lay.querySelector('[data-lock]').onclick = () => { E.locked[tid] = E.locked[tid] ? 0 : 1; commit(E.locked[tid] ? 'Dikunci' : 'Kunci dibuka'); openPanel(tid); };
+  lay.querySelector('[data-lock]').onclick = () => { E.locked[tid] = E.locked[tid] ? 0 : 1; commit(E.locked[tid] ? 'Locked' : 'Unlocked'); openPanel(tid); };
   lay.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const o = opts.find(x => x.p === +b.dataset.sw), { ot, q: qq } = o.swap;
-    E.unplace(tid); E.unplace(ot); E.doPlace(tid, o.p); E.doPlace(ot, qq); E.locked[tid] = 1; commit('Ditukar — kad ini dikunci'); openPanel(tid); });
-  lay.querySelectorAll('.slots [data-p]').forEach(b => b.onclick = () => { E.unplace(tid); E.doPlace(tid, +b.dataset.p); E.locked[tid] = 1; commit('Dipindahkan & dikunci'); openPanel(tid); });
+    E.unplace(tid); E.unplace(ot); E.doPlace(tid, o.p); E.doPlace(ot, qq); E.locked[tid] = 1; commit('Swapped — this card is now locked'); openPanel(tid); });
+  lay.querySelectorAll('.slots [data-p]').forEach(b => b.onclick = () => { E.unplace(tid); E.doPlace(tid, +b.dataset.p); E.locked[tid] = 1; commit('Moved & locked'); openPanel(tid); });
   render();
 }
 function closePanel() { openTask = -1; q('[data-layer]').innerHTML = ''; render(); }
@@ -312,13 +312,13 @@ function commit(msg) { snap = E.snapshot(); unplaced = M.tasks.filter(t => E.pla
 
 /* ---------- cetak & Excel ---------- */
 function printSection(md, who) {
-  const sp = spec(md, who), title = md === 'kelas' ? 'Kelas ' + who : md === 'guru' ? (sp.tch && sp.tch.full ? `${sp.tch.full} (${who})` : who) : 'Bilik ' + who;
-  return { title, meta: `${sp.n} period · ${(sp.mins / 60).toFixed(1)} jam seminggu${sp.cls ? ' · ' + sp.cls.prog + ' ' + sp.cls.yr : ''}`, html: V.gridHTML(Object.assign({ pm, print: true }, sp, { restr: [], noDays: [] })), note: `Penjana Jadual KMB · ${srcName} · ${new Date().toLocaleDateString('ms-MY')}` };
+  const sp = spec(md, who), title = md === 'kelas' ? 'Class ' + who : md === 'guru' ? (sp.tch && sp.tch.full ? `${sp.tch.full} (${who})` : who) : 'Room ' + who;
+  return { title, meta: `${sp.n} periods · ${(sp.mins / 60).toFixed(1)} hrs/week${sp.cls ? ' · ' + sp.cls.prog + ' ' + sp.cls.yr : ''}`, html: V.gridHTML(Object.assign({ pm, print: true }, sp, { restr: [], noDays: [] })), note: `KMB Timetable Generator · ${srcName} · ${new Date().toLocaleDateString('en-MY')}` };
 }
 function exportRows() {
-  const rows = [['Hari', 'Mula', 'Tamat', 'Kod period', 'Program', 'Tahun', 'Kelas', 'Subjek', 'Guru', 'Bilik', 'Blok', 'Dikunci']];
+  const rows = [['Day', 'Start', 'End', 'Period code', 'Programme', 'Year', 'Class', 'Subject', 'Teacher', 'Room', 'Block', 'Locked']];
   for (const l of lessons().sort((a, b) => a.d - b.d || a.s - b.s)) for (const r of l.rows)
-    rows.push([DN[l.d], fmt(l.s), fmt(l.e), l.codes.join('+'), r.prog, r.yr, r.classes.join('/'), r.subj, r.teachers.join(' / '), r.room, r.block, l.lock ? 'Ya' : '']);
+    rows.push([DN[l.d], fmt(l.s), fmt(l.e), l.codes.join('+'), r.prog, r.yr, r.classes.join('/'), r.subj, r.teachers.join(' / '), r.room, r.block, l.lock ? 'Yes' : '']);
   return rows;
 }
 function publishedPayload() {
@@ -332,20 +332,20 @@ function publishedPayload() {
 /* ---------- Google Sheet ---------- */
 const getKey = () => mem.get('kmbj.key') || '';
 function askKey(then) {
-  q('[data-layer]').innerHTML = `<div class="scrim" data-scrim><form class="dlg sm" data-kf><div class="dlg-h"><h3>Kunci admin</h3><button class="x" type="button" data-close aria-label="Tutup">✕</button></div>
-    <p style="color:var(--muted)">Kunci daripada Apps Script (fungsi <b>tetapkanKunci</b>). Disimpan dalam pelayar ini sahaja.</p>
-    <div class="fld"><label for="kin">Kunci</label><input id="kin" type="password" autocomplete="off" value="${esc(getKey())}" placeholder="cth 8F2A91C0"></div>
-    <button class="btn navy" style="width:100%;justify-content:center;height:44px">Simpan</button></form></div>`;
+  q('[data-layer]').innerHTML = `<div class="scrim" data-scrim><form class="dlg sm" data-kf><div class="dlg-h"><h3>Admin key</h3><button class="x" type="button" data-close aria-label="Tutup">✕</button></div>
+    <p style="color:var(--muted)">The key from Apps Script (the <b>tetapkanKunci</b> function). Stored in this browser only.</p>
+    <div class="fld"><label for="kin">Key</label><input id="kin" type="password" autocomplete="off" value="${esc(getKey())}" placeholder="e.g. 8F2A91C0"></div>
+    <button class="btn navy" style="width:100%;justify-content:center;height:44px">Save</button></form></div>`;
   q('#kin').focus();
-  q('[data-kf]').onsubmit = e => { e.preventDefault(); mem.set('kmbj.key', q('#kin').value.trim()); q('[data-layer]').innerHTML = ''; toast('Kunci disimpan'); then && then(); };
+  q('[data-kf]').onsubmit = e => { e.preventDefault(); mem.set('kmbj.key', q('#kin').value.trim()); q('[data-layer]').innerHTML = ''; toast('Key saved'); then && then(); };
 }
 async function api(method, body, params) {
   const r = method === 'GET' ? await fetch(API + '?' + new URLSearchParams(params)) : await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Ralat Apps Script'); return j;
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Apps Script error'); return j;
 }
 const setSync = (t, ok) => { q('[data-sync]').textContent = t; q('[data-who] .st i').className = ok === true ? 'on' : ok === false ? 'bad' : ''; q('[data-msync]').textContent = t.length > 34 ? t.slice(0, 34) + '…' : t; };
 async function loadFromSheet() {
-  setSync('Memuatkan data…');
+  setSync('Loading data…');
   try {
     const j = await api('GET', null, { action: 'data' });
     const data = K.parseSheets(j.sheets);
@@ -353,26 +353,26 @@ async function loadFromSheet() {
     if (getKey()) { try { draft = (await api('GET', null, { action: 'draf', key: getKey() })).draft; } catch (e) { toast(e.message); } }
     snap = draft && draft.snap ? draft.snap : {};
     useData(data, j.sheet, draft && draft.snap ? draft.snap : null);
-    setSync(`${j.sheet}` + (draft ? ` · draf ${new Date(draft.at).toLocaleString('ms-MY', { dateStyle: 'short', timeStyle: 'short' })}` : ' · tiada draf'), true);
-  } catch (e) { setSync('Tidak dapat sambung: ' + e.message, false); loadSample(); }
+    setSync(`${j.sheet}` + (draft ? ` · draft ${new Date(draft.at).toLocaleString('en-MY', { dateStyle: 'short', timeStyle: 'short' })}` : ' · no draft'), true);
+  } catch (e) { setSync('Could not connect: ' + e.message, false); loadSample(); }
 }
 async function saveSheet(action) {
-  if (!API) return toast('Google Sheet belum disambungkan (config.js)');
+  if (!API) return toast('Google Sheet is not connected yet (config.js)');
   if (!getKey()) return askKey(() => saveSheet(action));
-  if (action === 'terbit' && unplaced.length && Date.now() - (saveSheet.armed || 0) > 6000) { saveSheet.armed = Date.now(); return toast(`${unplaced.length} unit belum dijadual — tekan Terbitkan sekali lagi untuk teruskan`); }
+  if (action === 'terbit' && unplaced.length && Date.now() - (saveSheet.armed || 0) > 6000) { saveSheet.armed = Date.now(); return toast(`${unplaced.length} units are unscheduled — press Publish again to go ahead`); }
   const btns = document.querySelectorAll('[data-ssave],[data-spub],[data-spub2]'); btns.forEach(b => b.disabled = true);
   try {
     const body = { action, key: getKey(), snap };
     if (action === 'terbit') { body.published = publishedPayload(); body.rows = exportRows(); }
     const j = await api('POST', body);
-    setSync(`${action === 'terbit' ? 'Diterbitkan' : 'Draf disimpan'} ${new Date(j.at).toLocaleString('ms-MY', { dateStyle: 'short', timeStyle: 'short' })}`, true);
-    toast(action === 'terbit' ? 'Diterbitkan — guru boleh lihat jadual baharu' : 'Draf disimpan dalam Google Sheet');
-  } catch (e) { toast(e.message); if (/kunci/i.test(e.message)) askKey(() => saveSheet(action)); }
+    setSync(`${action === 'terbit' ? 'Published' : 'Draft saved'} ${new Date(j.at).toLocaleString('en-MY', { dateStyle: 'short', timeStyle: 'short' })}`, true);
+    toast(action === 'terbit' ? 'Published — teachers can now see the new timetable' : 'Draft saved to the Google Sheet');
+  } catch (e) { toast(e.message); if (/kunci|key/i.test(e.message)) askKey(() => saveSheet(action)); }
   btns.forEach(b => b.disabled = false);
 }
 async function loadSample(saved) {
-  try { const r = await fetch('sample.json?v=1'); useData(await r.json(), 'Data contoh (aSc T1 2026)', saved || null); }
-  catch (e) { q('[data-content]').innerHTML = '<div class="empty"><b>Data tidak dapat dimuatkan</b>Muat naik template melalui menu ⋯.</div>'; }
+  try { const r = await fetch('sample.json?v=1'); useData(await r.json(), 'Sample data (aSc T1 2026)', saved || null); }
+  catch (e) { q('[data-content]').innerHTML = '<div class="empty"><b>Data could not be loaded</b>Upload a template from the ⋯ menu.</div>'; }
 }
 
 /* ---------- acara ---------- */
@@ -394,33 +394,33 @@ document.addEventListener('click', e => {
   if (t.closest('[data-ssave]')) return saveSheet('simpan');
   if (t.closest('[data-spub]') || t.closest('[data-spub2]')) return saveSheet('terbit');
   if (t.closest('[data-key]')) return askKey();
-  if (t.closest('[data-print1]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('Jadual', [printSection(md, sel[md] || entities(md)[0][0])], toast); }
-  if (t.closest('[data-printall]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('Jadual semua ' + md, entities(md).map(([v]) => printSection(md, v)), toast); }
+  if (t.closest('[data-print1]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('Timetable', [printSection(md, sel[md] || entities(md)[0][0])], toast); }
+  if (t.closest('[data-printall]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('All timetables — ' + md, entities(md).map(([v]) => printSection(md, v)), toast); }
   if (t.closest('[data-xlsx]')) {
-    if (!window.XLSX) return toast('Pustaka Excel belum dimuatkan — cuba sebentar lagi');
+    if (!window.XLSX) return toast('Excel library is still loading — try again in a moment');
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(exportRows()), 'JADUAL_JANA');
-    const un = [['Subjek', 'Kelas', 'Guru', 'Period', 'Sebab']];
+    const un = [['Subject', 'Class', 'Teacher', 'Periods', 'Reasons']];
     for (const k2 of unplaced) { const tk = M.tasks.find(x => x.key === k2); un.push([tk.rows.map(i => D.assigns[i].subj).join(' · '), [...new Set(tk.rows.flatMap(i => D.assigns[i].classes))].join('/'), [...new Set(tk.rows.flatMap(i => D.assigns[i].teachers))].join(', '), tk.len, Object.keys(why[k2] || {}).join('; ')]); }
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(un), 'BELUM_DIJADUAL');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(un), 'UNSCHEDULED');
     XLSX.writeFile(wb, 'JADUAL_JANA_KMB.xlsx');
   }
 });
 q('[data-pick]').onchange = e => { sel[mode] = e.target.value; renderTT(); };
 q('[data-up]').onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return; q('[data-menu]').hidden = true;
-  if (!window.XLSX) return toast('Pustaka Excel belum dimuatkan — cuba sebentar lagi');
+  if (!window.XLSX) return toast('Excel library is still loading — try again in a moment');
   try { const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-    if (!wb.Sheets['7_AGIHAN']) throw new Error('Tab 7_AGIHAN tidak ditemui — pastikan ini TEMPLATE_DATA_JADUAL_KMB');
-    snap = {}; useData(K.parseWorkbook(wb, XLSX), 'Fail: ' + f.name); setSync('Fail tempatan: ' + f.name + ' (tidak disimpan ke Sheet)');
-  } catch (e) { toast(e.message || 'Fail tidak dapat dibaca'); }
+    if (!wb.Sheets['7_AGIHAN']) throw new Error('Tab 7_AGIHAN not found — make sure this is TEMPLATE_DATA_JADUAL_KMB');
+    snap = {}; useData(K.parseWorkbook(wb, XLSX), 'File: ' + f.name); setSync('Local file: ' + f.name + ' (not saved to the Sheet)');
+  } catch (e) { toast(e.message || 'The file could not be read'); }
   ev.target.value = '';
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && q('[data-scrim]')) closePanel(); });
 addEventListener('hashchange', () => { if (q('[data-scrim]')) q('[data-layer]').innerHTML = ''; openTask = -1; render(); scrollTo(0, 0); });
 
 if (API) { q('[data-syncbtns]').hidden = false; q('[data-syncbtns]').style.display = 'flex'; q('[data-spub2]').hidden = false; loadFromSheet(); }
-else { setSync('Belum disambungkan — data contoh'); const s = store.get(); s && s.data ? useData(s.data, s.name, s.snap) : loadSample(s && s.snap); }
+else { setSync('Not connected — sample data'); const s = store.get(); s && s.data ? useData(s.data, s.name, s.snap) : loadSample(s && s.snap); }
 }
 </script>
 </body>

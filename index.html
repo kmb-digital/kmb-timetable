@@ -1,79 +1,79 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F2247">
-<title>Jadual Waktu KMB · Kolej MARA Banting</title>
+<title>KMB Timetable · Kolej MARA Banting</title>
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jadual KMB">
-<meta name="description" content="Jadual waktu Kolej MARA Banting — semak jadual anda, kelas atau bilik, di komputer atau telefon.">
+<meta name="apple-mobile-web-app-title" content="KMB Timetable">
+<meta name="description" content="Kolej MARA Banting timetable — check your own, a class or a room, on your computer or phone.">
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kolej MARA Banting">
 <meta property="og:url" content="https://kmb-digital.github.io/kmb-timetable/">
-<meta property="og:title" content="Jadual Waktu KMB">
-<meta property="og:description" content="Semak jadual anda, kelas atau bilik — dijana tanpa pertindihan, dikemas kini terus oleh penyelaras jadual.">
+<meta property="og:title" content="KMB Timetable 2027">
+<meta property="og:description" content="Check your timetable, a class or a room — clash-free and updated directly by the timetable coordinator.">
 <meta property="og:image" content="https://kmb-digital.github.io/kmb-timetable/thumb.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Jadual Waktu KMB — Kolej MARA Banting">
-<meta property="og:locale" content="ms_MY">
+<meta property="og:image:alt" content="KMB Timetable — Kolej MARA Banting">
+<meta property="og:locale" content="en_MY">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Jadual Waktu KMB">
-<meta name="twitter:description" content="Semak jadual anda, kelas atau bilik — di komputer atau telefon.">
+<meta name="twitter:title" content="KMB Timetable 2027">
+<meta name="twitter:description" content="Check your timetable, a class or a room — on your computer or phone.">
 <meta name="twitter:image" content="https://kmb-digital.github.io/kmb-timetable/thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=1">
+<link rel="stylesheet" href="kmb.css?v=2">
 </head>
 <body>
 <div class="app">
-  <aside class="side" aria-label="Navigasi">
+  <aside class="side" aria-label="Navigation">
     <div class="brand">
       <div class="mark" aria-hidden="true"><img src="logo.webp" alt=""></div>
-      <div class="brand-text"><span class="brand-name">Jadual Waktu</span><span class="brand-sub">Kolej MARA Banting · 2027</span></div>
+      <div class="brand-text"><span class="brand-name">KMB Timetable</span><span class="brand-sub">Kolej MARA Banting · 2027</span></div>
     </div>
     <nav class="nav" data-nav></nav>
     <div class="side-foot">
       <div class="who" data-who></div>
-      <a class="sbtn" href="admin.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Penyelaras jadual</a>
-      <div class="legal">Paparan untuk semua staf. Jadual diterbitkan oleh penyelaras jadual.</div>
+      <a class="sbtn" href="admin.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Coordinator</a>
+      <div class="legal">All staff can view. Timetables are published by the timetable coordinator.</div>
     </div>
   </aside>
 
   <div class="main">
     <div class="mtop">
       <div class="mark" aria-hidden="true"><img src="logo.webp" alt=""></div>
-      <div class="brand-text"><span class="brand-name">Jadual Waktu</span><span class="brand-sub">Kolej MARA Banting · 2027</span></div>
-      <button class="sbtn" type="button" data-change>Tukar</button>
+      <div class="brand-text"><span class="brand-name">KMB Timetable</span><span class="brand-sub">Kolej MARA Banting · 2027</span></div>
+      <button class="sbtn" type="button" data-change>Change</button>
     </div>
 
     <header class="top">
-      <div class="ttl"><h1 data-title>Memuatkan…</h1><div class="sub" data-subtitle></div></div>
+      <div class="ttl"><h1 data-title>Loading…</h1><div class="sub" data-subtitle></div></div>
       <div class="ctl" data-ctl hidden>
-        <select class="pick" data-pick aria-label="Pilih"></select>
-        <div class="seg" role="group" aria-label="Julat masa">
-          <button class="ib" type="button" data-pm="0" aria-pressed="true">Pagi</button>
-          <button class="ib" type="button" data-pm="1" aria-pressed="false">Sehari</button>
+        <select class="pick" data-pick aria-label="Select"></select>
+        <div class="seg" role="group" aria-label="Time range">
+          <button class="ib" type="button" data-pm="0" aria-pressed="true">Morning</button>
+          <button class="ib" type="button" data-pm="1" aria-pressed="false">Full day</button>
         </div>
-        <button class="btn desk-only" type="button" data-print><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>Cetak / PDF</button>
+        <button class="btn desk-only" type="button" data-print><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>Print / PDF</button>
       </div>
     </header>
 
     <main class="content" data-content>
-      <div class="loading"><div class="spin"></div>Memuatkan jadual…</div>
+      <div class="loading"><div class="spin"></div>Loading timetable…</div>
     </main>
     <footer class="credit">
       <img src="logo.webp" alt="Kolej MARA Banting">
-      <span>Dibangunkan oleh</span>
-      <b>Unit Digitalisasi Pengajaran &amp; Pembelajaran</b>
-      <span>untuk</span>
-      <b>Unit Hal Ehwal Akademik</b>
+      <span>Developed by</span>
+      <b>Digitalisation in Teaching &amp; Learning Unit</b>
+      <span>for</span>
+      <b>Academic Affairs Unit</b>
     </footer>
   </div>
 </div>
@@ -81,7 +81,7 @@
 <div class="toast" data-toast></div>
 
 <script src="config.js?v=1"></script>
-<script src="view.js?v=1"></script>
+<script src="view.js?v=2"></script>
 <script>
 {
 const V = window.KMBV, esc = V.esc, q = s => document.querySelector(s);
@@ -93,7 +93,7 @@ const IC = {
   kelas: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/></svg>',
   bilik: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20M14 12h.01"/></svg>'
 };
-const LBL = { guru: 'Guru', kelas: 'Kelas', bilik: 'Bilik' };
+const LBL = { guru: 'Teachers', kelas: 'Classes', bilik: 'Rooms' };
 let P = null, mode = 'guru', sel = '', pm = false, day = Math.max(0, V.todayIdx()), pq = '';
 
 function names() {
@@ -115,29 +115,29 @@ function spec(md, who) {
   for (const f of P.fixed) if (md === 'kelas' ? f.classes.includes(who) : md === 'guru' ? (f.teachers.includes(who) || f.teachers[0] === '*') : f.room === who)
     for (const d of f.days) fixed.push({ d, s: f.s, e: f.e, name: f.name });
   const c = md === 'kelas' ? P.classes[who] : null, bell = c ? P.bells[c.prog + '|' + c.yr] : null;
-  const bands = bell ? bell.map(dd => dd.filter(b => b.type !== 'KELAS').map(b => ({ s: b.s, e: b.e, label: b.type === 'REHAT' ? 'Rehat' : b.code }))) : null;
-  const title = md === 'guru' ? (P.teachers[who] && P.teachers[who] !== who ? P.teachers[who] : who) : md === 'kelas' ? 'Kelas ' + who : who;
+  const bands = bell ? bell.map(dd => dd.filter(b => b.type !== 'KELAS').map(b => ({ s: b.s, e: b.e, label: b.type === 'REHAT' ? 'Break' : b.code }))) : null;
+  const title = md === 'guru' ? (P.teachers[who] && P.teachers[who] !== who ? P.teachers[who] : who) : md === 'kelas' ? 'Class ' + who : who;
   return { items, fixed, bands, n, mins, title, cls: c };
 }
 
 function renderNav() {
-  const nav = ['guru', 'kelas', 'bilik'].map(m => `<button class="navbtn" type="button" data-mode="${m}" ${m === mode ? 'aria-current="page"' : ''}>${IC[m]}${m === 'guru' ? 'Jadual guru' : m === 'kelas' ? 'Jadual kelas' : 'Jadual bilik'}</button>`).join('');
+  const nav = ['guru', 'kelas', 'bilik'].map(m => `<button class="navbtn" type="button" data-mode="${m}" ${m === mode ? 'aria-current="page"' : ''}>${IC[m]}${m === 'guru' ? 'Teachers' : m === 'kelas' ? 'Classes' : 'Rooms'}</button>`).join('');
   q('[data-nav]').innerHTML = nav;
   q('[data-bnav]').innerHTML = ['guru', 'kelas', 'bilik'].map(m => `<button type="button" data-mode="${m}" ${m === mode ? 'aria-current="page"' : ''}>${IC[m]}${LBL[m]}</button>`).join('');
   const mine = mem.get('kmbj.guru.guru');
-  q('[data-who]').innerHTML = `<span class="who-l">Jadual saya</span><span class="who-n">${esc(mine ? (P.teachers[mine] || mine) : 'Belum dipilih')}</span>
-    <span class="st"><i class="on"></i>Dikemas kini ${esc(new Date(P.at).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' }))}</span>`;
+  q('[data-who]').innerHTML = `<span class="who-l">My timetable</span><span class="who-n">${esc(mine ? (P.teachers[mine] || mine) : 'Not chosen yet')}</span>
+    <span class="st"><i class="on"></i>Updated ${esc(new Date(P.at).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' }))}</span>`;
 }
 function renderPicker() {
   q('[data-ctl]').hidden = true;
-  q('[data-title]').textContent = mode === 'guru' ? 'Siapa anda?' : mode === 'kelas' ? 'Pilih kelas' : 'Pilih bilik';
-  q('[data-subtitle]').innerHTML = `<span>${mode === 'guru' ? 'Pilih nama anda sekali — pilihan diingat pada peranti ini.' : 'Pilihan diingat pada peranti ini.'}</span>`;
+  q('[data-title]').textContent = mode === 'guru' ? 'Who are you?' : mode === 'kelas' ? 'Choose a class' : 'Choose a room';
+  q('[data-subtitle]').innerHTML = `<span>${mode === 'guru' ? 'Pick your name once — this device will remember it.' : 'This device will remember your choice.'}</span>`;
   const list = names();
   q('[data-content]').innerHTML = `<div class="picker"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input type="search" data-pq placeholder="Cari ${mode === 'guru' ? 'nama' : mode}…" value="${esc(pq)}" aria-label="Cari"></label><div class="plist" data-plist></div></div>`;
+    <input type="search" data-pq placeholder="Search ${mode === 'guru' ? 'name' : mode === 'kelas' ? 'class' : 'room'}…" value="${esc(pq)}" aria-label="Search"></label><div class="plist" data-plist></div></div>`;
   const draw = () => {
     const ql = pq.toLowerCase();
-    q('[data-plist]').innerHTML = list.filter(([v, l]) => (v + ' ' + l).toLowerCase().includes(ql)).map(([v, l]) => `<button type="button" data-p="${esc(v)}"><b>${esc(v)}</b>${l ? `<span>${esc(l)}</span>` : ''}</button>`).join('') || '<div class="empty"><b>Tiada padanan</b>Cuba ejaan lain.</div>';
+    q('[data-plist]').innerHTML = list.filter(([v, l]) => (v + ' ' + l).toLowerCase().includes(ql)).map(([v, l]) => `<button type="button" data-p="${esc(v)}"><b>${esc(v)}</b>${l ? `<span>${esc(l)}</span>` : ''}</button>`).join('') || '<div class="empty"><b>No matches</b>Try a different spelling.</div>';
   };
   draw();
   const inp = q('[data-pq]'); inp.oninput = () => { pq = inp.value; draw(); };
@@ -150,11 +150,11 @@ function renderView() {
   q('[data-pick]').value = sel;
   document.querySelectorAll('[data-pm]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pm === +pm)));
   q('[data-title]').textContent = sp.title;
-  q('[data-subtitle]').innerHTML = `${mode === 'guru' && sp.title !== sel ? `<span class="pill t">${esc(sel)}</span>` : ''}${sp.cls ? `<span class="pill t">${esc(sp.cls.prog + ' ' + sp.cls.yr)}</span>` : ''}<span class="pill">${sp.n} period</span><span class="pill">${(sp.mins / 60).toFixed(1)} jam seminggu</span>`;
+  q('[data-subtitle]').innerHTML = `${mode === 'guru' && sp.title !== sel ? `<span class="pill t">${esc(sel)}</span>` : ''}${sp.cls ? `<span class="pill t">${esc(sp.cls.prog + ' ' + sp.cls.yr)}</span>` : ''}<span class="pill">${sp.n} periods</span><span class="pill">${(sp.mins / 60).toFixed(1)} hrs/week</span>`;
   const counts = [0, 1, 2, 3, 4].map(d => sp.items.filter(i => i.d === d).length);
   q('[data-content]').innerHTML = `<div class="ttwrap auto"><div class="ttgrid">${V.gridHTML(Object.assign({ pm }, sp))}</div></div>
     <div class="agwrap auto"><div class="days" data-days>${V.dayStrip(day, counts)}</div>${V.agendaHTML(Object.assign({ pm }, sp), day)}</div>
-    <div class="legend desk-only">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Rehat</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Slot tetap</span><span>Kad diletak ikut masa sebenar.</span></div>`;
+    <div class="legend desk-only">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Break</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Fixed slot</span><span>Cards are placed at their real clock times.</span></div>`;
 }
 function render() {
   const h = (location.hash || '').slice(1);
@@ -172,7 +172,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-pm]'); if (t) { pm = t.dataset.pm === '1'; renderView(); return; }
   if (e.target.closest('[data-change]')) { mem.set('kmbj.guru.' + mode, ''); render(); return; }
   if (e.target.closest('[data-print]')) { const sp = spec(mode, sel);
-    V.printOut(sp.title, [{ title: sp.title, meta: `${sp.n} period · ${(sp.mins / 60).toFixed(1)} jam seminggu`, html: V.gridHTML(Object.assign({ pm, print: true }, sp)), note: 'Dikemas kini ' + new Date(P.at).toLocaleString('ms-MY') }], toast); }
+    V.printOut(sp.title, [{ title: sp.title, meta: `${sp.n} periods · ${(sp.mins / 60).toFixed(1)} hrs/week`, html: V.gridHTML(Object.assign({ pm, print: true }, sp)), note: 'Updated ' + new Date(P.at).toLocaleString('en-MY') }], toast); }
 });
 q('[data-pick]').onchange = e => { sel = e.target.value; mem.set('kmbj.guru.' + mode, sel); renderView(); };
 addEventListener('hashchange', () => P && render());
@@ -190,9 +190,9 @@ function fail(title, msg) {
       if (!j.ok) throw new Error(j.error);
       pub = j.published;
     } else pub = JSON.parse(mem.get('kmbj.pub') || 'null');
-    if (!pub) return fail('Jadual belum diterbitkan', 'Penyelaras jadual belum menerbitkan jadual. Sila cuba lagi kemudian.');
+    if (!pub) return fail('Timetable not published yet', 'The timetable coordinator has not published a timetable yet. Please check again later.');
     P = pub; render();
-  } catch (e) { fail('Tidak dapat memuatkan jadual', e.message || 'Semak sambungan internet dan cuba lagi.'); }
+  } catch (e) { fail('Could not load the timetable', e.message || 'Check your internet connection and try again.'); }
 })();
 }
 </script>

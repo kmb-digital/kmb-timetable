@@ -1,13 +1,13 @@
 /* Jadual Waktu KMB — paparan grid, senarai hari & cetakan (dikongsi halaman guru, admin & cetak) */
 (function (root) {
   'use strict';
-  const DN = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat'];
-  const DS = ['Isn', 'Sel', 'Rab', 'Kha', 'Jum'];
+  const DN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const DS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   const PAL = ['#1F5FAE', '#B3222B', '#2A9174', '#C2720C', '#6B4BB0', '#0E7C8C', '#A3366E', '#4F7A1F', '#8A5A2B', '#3B4FA0', '#B5532F', '#2F6E9E'];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   const colorOf = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
-  const LOCK = '<svg class="lk" viewBox="0 0 12 12" aria-label="dikunci"><rect x="2" y="5" width="8" height="6" rx="1" fill="currentColor"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+  const LOCK = '<svg class="lk" viewBox="0 0 12 12" aria-label="locked"><rect x="2" y="5" width="8" height="6" rx="1" fill="currentColor"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
   const todayIdx = () => { const d = new Date().getDay(); return d >= 1 && d <= 5 ? d - 1 : -1; };
 
   /* o: {items:[{id,d,s,e,title,sub,room,color,lock}], fixed:[{d,s,e,name}], bands:[[{s,e,label}]x5], restr:[[s,e]], noDays, pm, clickable, selId} */
@@ -23,10 +23,10 @@
       h += `<div class="tt-row"><div class="tt-dn${d === td ? ' today' : ''}">${DN[d]}</div><div class="tt-lane">`;
       for (let m = A + 60 - (A % 60); m < B; m += 60) h += `<i class="tt-hr" style="left:${X(m)}"></i>`;
       for (const b of (o.bands && o.bands[d]) || []) if (b.s < B && b.e > A) h += `<div class="tt-bg" style="left:${X(b.s)};width:${W(b.s, b.e)}">${esc(b.label)}</div>`;
-      if (o.noDays && o.noDays.includes(d)) h += '<div class="tt-rs" style="left:0;width:100%">Tak boleh hari ini</div>';
-      else for (const [s, e] of o.restr || []) if (s < B && e > A) h += `<div class="tt-rs" style="left:${X(s)};width:${W(s, e)}">Sekatan</div>`;
+      if (o.noDays && o.noDays.includes(d)) h += '<div class="tt-rs" style="left:0;width:100%">Unavailable this day</div>';
+      else for (const [s, e] of o.restr || []) if (s < B && e > A) h += `<div class="tt-rs" style="left:${X(s)};width:${W(s, e)}">Blocked</div>`;
       for (const f of o.fixed || []) if (f.d === d && f.s < B && f.e > A)
-        h += `<div class="tt-card fx" style="left:${X(f.s)};width:${W(f.s, f.e)}"><b>${esc(f.name)}</b><div class="m">${fmt(f.s)}–${fmt(f.e)} · slot tetap</div></div>`;
+        h += `<div class="tt-card fx" style="left:${X(f.s)};width:${W(f.s, f.e)}"><b>${esc(f.name)}</b><div class="m">${fmt(f.s)}–${fmt(f.e)} · fixed slot</div></div>`;
       for (const it of o.items) if (it.d === d && it.s < B && it.e > A) {
         const tag = o.clickable ? 'button' : 'div';
         h += `<${tag} class="tt-card${it.id != null && it.id === o.selId ? ' sel' : ''}"${o.clickable ? ` data-t="${it.id}"` : ''} style="--c:${it.color || colorOf(it.title)};left:calc(${X(it.s)} + 2px);width:calc(${W(it.s, it.e)} - 4px)" title="${esc(it.title + ' — ' + it.sub)}">`
@@ -46,16 +46,16 @@
   function agendaHTML(o, d) {
     const now = new Date(), nm = now.getHours() * 60 + now.getMinutes(), isToday = d === todayIdx();
     const L = [...o.items.filter(i => i.d === d).map(i => ({ ...i, k: 0 })),
-      ...(o.fixed || []).filter(f => f.d === d).map(f => ({ s: f.s, e: f.e, title: f.name, sub: 'Slot tetap', k: 1 }))]
+      ...(o.fixed || []).filter(f => f.d === d).map(f => ({ s: f.s, e: f.e, title: f.name, sub: 'Fixed slot', k: 1 }))]
       .filter(i => o.pm || i.s < 13 * 60 + 30).sort((a, b) => a.s - b.s);
-    if (!L.length) return '<div class="empty"><b>Tiada kelas</b>Tiada kelas dijadualkan pada hari ini.</div>';
+    if (!L.length) return '<div class="empty"><b>No classes</b>Nothing is scheduled on this day.</div>';
     let h = '', prev = null;
     for (const i of L) {
-      if (prev != null && i.s - prev >= 30) h += `<div class="ag-gap">${fmt(prev)}–${fmt(i.s)} · kosong</div>`;
+      if (prev != null && i.s - prev >= 30) h += `<div class="ag-gap">${fmt(prev)}–${fmt(i.s)} · free</div>`;
       const tag = o.clickable && !i.k ? 'button' : 'div', now_ = isToday && nm >= i.s && nm < i.e;
       h += `<${tag} class="ag-it${i.k ? ' fx' : ''}${now_ ? ' now' : ''}"${tag === 'button' ? ` data-t="${i.id}"` : ''} style="--c:${i.k ? '#8794AB' : i.color || colorOf(i.title)}">
         <span class="tm"><b>${fmt(i.s)}</b><span>${fmt(i.e)}</span></span>
-        <span class="tx"><b>${esc(i.title)}${now_ ? '<i class="nowtag">SEKARANG</i>' : ''}${i.lock ? ' 🔒' : ''}</b><span>${esc(i.sub)}${i.room ? ' · ' + esc(i.room) : ''}</span></span></${tag}>`;
+        <span class="tx"><b>${esc(i.title)}${now_ ? '<i class="nowtag">NOW</i>' : ''}${i.lock ? ' 🔒' : ''}</b><span>${esc(i.sub)}${i.room ? ' · ' + esc(i.room) : ''}</span></span></${tag}>`;
       prev = Math.max(prev || 0, i.e);
     }
     return '<div class="ag">' + h + '</div>';
@@ -79,9 +79,9 @@ section{page-break-after:always}section:last-child{page-break-after:auto}
 .tt-card.fx{background:#fff;border:1px dashed var(--line2);border-left:3px dashed var(--faint);color:var(--muted)}.tt-card .lk{display:none}`;
 
   function printDoc(title, sections, logo) {
-    return `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>${esc(title)}</title>
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"><style>${PRINT_CSS}</style></head><body>
-${sections.map(s => `<section><div class="hd">${logo ? `<img src="${logo}" alt="">` : ''}<div class="t"><small>KOLEJ MARA BANTING · JADUAL WAKTU</small><h2>${esc(s.title)}</h2></div><div class="meta">${esc(s.meta || '')}</div></div>${s.html}<div class="note">${esc(s.note || '')}</div></section>`).join('')}
+${sections.map(s => `<section><div class="hd">${logo ? `<img src="${logo}" alt="">` : ''}<div class="t"><small>KOLEJ MARA BANTING · TIMETABLE</small><h2>${esc(s.title)}</h2></div><div class="meta">${esc(s.meta || '')}</div></div>${s.html}<div class="note">${esc(s.note || '')}</div></section>`).join('')}
 <script>addEventListener('load',()=>setTimeout(()=>{try{print()}catch(e){}},500))<\/script></body></html>`;
   }
 
@@ -91,7 +91,7 @@ ${sections.map(s => `<section><div class="hd">${logo ? `<img src="${logo}" alt="
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
     f.srcdoc = printDoc(title, sections, logo).replace(/<script>addEventListener[\s\S]*?<\/script>/, '');
-    f.onload = () => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast && toast('Tidak dapat membuka dialog cetak'); } setTimeout(() => f.remove(), 60000); }, 600);
+    f.onload = () => setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast && toast('Could not open the print dialog'); } setTimeout(() => f.remove(), 60000); }, 600);
     document.body.appendChild(f);
   }
 

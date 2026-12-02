@@ -70,7 +70,7 @@
       for (const [a, b] of [[4, 5], [6, 7], [8, 9]]) {
         const s = toMin(r[a]), e = toMin(r[b]);
         if (s != null && e != null && e > s) restr.push([s, e]);
-        else if (s != null || e != null) warn.push(`3_GURU: julat sekatan ${name} tidak lengkap`);
+        else if (s != null || e != null) warn.push(`3_GURU: incomplete blocked time range for ${name}`);
       }
       teachers[name] = { name, full: S(r[2]), subj: S(r[3]), restr, noDays: dayList(r[10]), maxHours: num(r[11]), note: S(r[12]) };
     }
@@ -79,7 +79,7 @@
     for (const r of rows('4_KELAS')) {
       const code = S(r[0]); if (!code || isExample(S(r[6]))) continue;
       classes[code] = { code, prog: U(r[1]) || 'IB', yr: U(r[2]), stream: S(r[3]), room: S(r[4]) };
-      if (!bells[classes[code].prog + '|' + classes[code].yr]) warn.push(`Kelas ${code}: tiada jadual loceng untuk ${classes[code].prog} ${classes[code].yr} dalam 1_WAKTU`);
+      if (!bells[classes[code].prog + '|' + classes[code].yr]) warn.push(`Class ${code}: no bell schedule for ${classes[code].prog} ${classes[code].yr} in 1_WAKTU`);
     }
     // 5_SUBJEK
     const subjects = {};
@@ -104,11 +104,11 @@
       const T = ot != null ? ot : sub ? sub.t[yr] || 0 : 0;
       const L = ol != null ? ol : sub ? sub.l[yr] || 0 : 0;
       const row = { id: assigns.length, sheetRow: i + 5, classes: cls, yr, prog: c0 ? c0.prog : 'IB', subj, teachers: tch, T, L, room: S(r[7]), block: U(r[11]), note };
-      cls.forEach(c => { if (!classes[c]) warn.push(`7_AGIHAN baris ${row.sheetRow}: kelas ${c} tiada dalam 4_KELAS`); });
-      tch.forEach(n => { if (!teachers[n]) warn.push(`7_AGIHAN baris ${row.sheetRow}: guru ${n} tiada dalam 3_GURU`); });
-      if (!sub) warn.push(`7_AGIHAN baris ${row.sheetRow}: subjek ${subj} tiada dalam 5_SUBJEK`);
-      if (T + L === 0) warn.push(`7_AGIHAN baris ${row.sheetRow}: ${subj} ${cls.join('/')} — 0 period`);
-      if (row.room && !rooms[row.room]) warn.push(`7_AGIHAN baris ${row.sheetRow}: bilik ${row.room} tiada dalam 6_BILIK`);
+      cls.forEach(c => { if (!classes[c]) warn.push(`7_AGIHAN row ${row.sheetRow}: class ${c} is not in 4_KELAS`); });
+      tch.forEach(n => { if (!teachers[n]) warn.push(`7_AGIHAN row ${row.sheetRow}: teacher ${n} is not in 3_GURU`); });
+      if (!sub) warn.push(`7_AGIHAN row ${row.sheetRow}: subject ${subj} is not in 5_SUBJEK`);
+      if (T + L === 0) warn.push(`7_AGIHAN row ${row.sheetRow}: ${subj} ${cls.join('/')} — 0 periods`);
+      if (row.room && !rooms[row.room]) warn.push(`7_AGIHAN row ${row.sheetRow}: room ${row.room} is not in 6_BILIK`);
       assigns.push(row);
     });
     // 8_SLOT_TETAP
@@ -321,18 +321,18 @@
     function explain(t) { // kenapa tugasan tak dapat diletak
       const why = {};
       const add = k => (why[k] = (why[k] || 0) + 1);
-      if (!tasks[t].cands.length) return { 'Tiada slot KELAS dalam jadual loceng (1_WAKTU)': 1 };
+      if (!tasks[t].cands.length) return { 'No KELAS slots in the bell schedule (1_WAKTU)': 1 };
       for (let p = 0; p < tasks[t].cands.length; p++) {
         const c = tasks[t].cands[p];
-        if (groupDay[tasks[t].group * 5 + c.d] + tasks[t].len > Math.max(maxSubj, tasks[t].len)) { add(`Had ${maxSubj} period subjek sama sehari`); continue; }
+        if (groupDay[tasks[t].group * 5 + c.d] + tasks[t].len > Math.max(maxSubj, tasks[t].len)) { add(`Limit of ${maxSubj} periods of the same subject per day`); continue; }
         const a = tick(c.s), b = tick(c.e);
         for (const e of tasks[t].ents) {
           const base = (e * 5 + c.d) * TPD, who = model.entName[e].slice(2);
           for (let k = a; k < b; k++) {
             const o = own[base + k]; if (o === -1) continue;
-            if (o === BLOCK_R) add(`Sekatan masa guru ${who}`);
-            else if (o <= -100) add(`Slot tetap: ${data.fixed[-o - 100].name} (${who})`);
-            else add(`${who} sibuk`);
+            if (o === BLOCK_R) add(`Teacher blocked time: ${who}`);
+            else if (o <= -100) add(`Fixed slot: ${data.fixed[-o - 100].name} (${who})`);
+            else add(`${who} busy`);
             break;
           }
         }

@@ -1,10 +1,10 @@
-# Jadual Waktu KMB
+# KMB Timetable
 
-Penjana dan paparan jadual waktu Kolej MARA Banting (IB & FET), dengan semakan pertindihan ikut masa sebenar.
+Timetable generator and viewer for Kolej MARA Banting (IB & FET), with clash checks by real clock time.
 
-- **Guru:** https://kmb-digital.github.io/kmb-timetable/
-- **Penyelaras:** https://kmb-digital.github.io/kmb-timetable/admin.html
+- **Teachers:** https://kmb-digital.github.io/kmb-timetable/
+- **Coordinator:** https://kmb-digital.github.io/kmb-timetable/admin.html
 
-Data disimpan dalam Google Sheet (template `TEMPLATE_DATA_JADUAL_KMB`) melalui Apps Script — lihat `PANDUAN.md`.
+Data lives in a Google Sheet (template `TEMPLATE_DATA_JADUAL_KMB`) connected through Apps Script — see `PANDUAN.md`.
 
-Dibangunkan oleh Unit Digitalisasi Pengajaran & Pembelajaran, Kolej MARA Banting.
+Developed by the Digitalisation in Teaching & Learning Unit, Kolej MARA Banting.
