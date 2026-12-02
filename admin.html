@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=3">
+<link rel="stylesheet" href="kmb.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -64,6 +64,11 @@
           <button class="ib" type="button" data-pm="0" aria-pressed="true">Morning</button>
           <button class="ib" type="button" data-pm="1" aria-pressed="false">Full day</button>
         </div>
+        <div class="seg" role="group" aria-label="Timetable" data-force hidden>
+          <button class="ib" type="button" data-fk="date" aria-pressed="true">By date</button>
+          <button class="ib" type="button" data-fk="T1" aria-pressed="false">T1</button>
+          <button class="ib" type="button" data-fk="T2" aria-pressed="false">T2</button>
+        </div>
         <button class="btn pri" type="button" data-gen disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Regenerate</span></button>
         <div class="menu-wrap">
           <button class="btn" type="button" data-menubtn aria-haspopup="true" aria-label="More"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
@@ -96,8 +101,8 @@
 <div class="toast" data-toast></div>
 
 <script src="config.js?v=1"></script>
-<script src="view.js?v=3"></script>
-<script src="core.js?v=2"></script>
+<script src="view.js?v=4"></script>
+<script src="core.js?v=4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 {
@@ -118,39 +123,61 @@ const MODES = [['kelas', 'Classes', 'Classes'], ['guru', 'Teachers', 'Teachers']
 let D = null, M = null, E = null, snap = {}, why = {}, unplaced = [], srcName = '', mode = 'kelas', sel = {}, busy = false, pm = false, openTask = -1, cursor = new Date();
 const MQ = matchMedia('(max-width:720px)');
 let view = mem.get('kmbj.aview') || (MQ.matches ? 'day' : 'week');
+let BOOK = null, VAR = {}, TK = 'T1', force = 'date', chkTk = 'T1', openTk = 'T1';
+function use(tk) { if (VAR[TK]) Object.assign(VAR[TK], { D, M, E, snap, why, unplaced }); TK = tk; ({ D, M, E, snap, why, unplaced } = VAR[tk]); }
+const TKS = () => Object.keys(VAR);
+const unOf = tk => (tk === TK ? unplaced : VAR[tk].unplaced);
+const totalUn = () => TKS().reduce((s, k) => s + unOf(k).length, 0);
+const totalWarn = () => TKS().reduce((s, k) => s + VAR[k].D.warnings.length, 0);
+function rotTk(date) { if (force !== 'date') return force; const r = K.weekType(BOOK.rotation, date); return r === null ? 'T1' : r.break ? r : (VAR[r] ? r : 'T1'); }
+function storeAll() { const snaps = {}; for (const tk of TKS()) snaps[tk] = tk === TK ? snap : VAR[tk].snap; store.set({ name: srcName, data: API ? null : BOOK, snap: snaps }); }
 
 /* ---------- data & penjanaan ---------- */
-function useData(data, name, savedSnap) {
-  D = data; srcName = name; M = K.buildModel(D);
+function useData(book, name, saved) {
+  if (!book.T1) book = { T1: book, rotation: { start: null, breaks: [] } };
+  BOOK = book; srcName = name; VAR = {}; TK = 'T1';
+  for (const tk of ['T1', 'T2']) if (book[tk]) VAR[tk] = { D: book[tk], M: K.buildModel(book[tk]), E: null, snap: {}, why: {}, unplaced: [] };
+  ({ D, M, E, snap, why, unplaced } = VAR.T1);
+  q('[data-force]').hidden = !VAR.T2;
   q('[data-gen]').disabled = false;
-  if (savedSnap) {
-    applySnap(savedSnap, {}); render();
-    if (unplaced.length) { toast(`${unplaced.length} new/changed units — completing the timetable`); generate(true); }
+  const S = saved ? (saved.T1 || saved.T2 ? saved : { T1: saved }) : null;
+  if (S) {
+    let missing = 0;
+    for (const tk of TKS()) { use(tk); applySnap(S[tk] || {}, {}); missing += unplaced.length; }
+    use('T1'); storeAll(); render();
+    if (missing) { toast(`${missing} new/changed units — completing the timetable`); generate(true); }
   } else generate(false);
 }
 function applySnap(s, w) {
   E = K.Engine(M); E.load(s); snap = E.snapshot(); why = w || {};
   unplaced = M.tasks.filter(t => E.place[t.id] < 0).map(t => t.key);
-  store.set({ name: srcName, data: API ? null : D, snap });
 }
 function generate(keepAll) {
   if (busy) return; busy = true;
   const g = q('[data-gen]'); g.disabled = true; g.querySelector('span').textContent = 'Generating…';
-  const locked = {}; for (const [k, v] of Object.entries(snap)) if (keepAll === true || v.lock) locked[k] = v;
-  const t0 = performance.now(), pg = q('[data-pg]');
-  const done = res => {
+  const tks = TKS(), t0 = performance.now(), pg = q('[data-pg]');
+  const finish = () => {
     busy = false; g.disabled = false; g.querySelector('span').textContent = 'Regenerate'; pg.style.width = '100%';
-    applySnap(res.snap, res.why); render();
-    toast(`Done in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${unplaced.length ? unplaced.length + ' units could not be scheduled' : 'all units scheduled with no clashes'}`);
+    use('T1'); storeAll(); render();
+    const n = totalUn();
+    toast(`Done in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${tks.join(' + ')} · ${n ? n + ' units could not be scheduled' : 'all units scheduled with no clashes'}`);
     setTimeout(() => pg.style.width = '0', 900);
   };
-  const opts = { locked, seed: (Math.random() * 1e6) | 0, tries: 4, maxIter: 40000 };
-  try {
-    const w = new Worker('core.js?v=2');
-    w.onmessage = ev => { if (ev.data.type === 'progress') pg.style.width = (100 * ev.data.k / ev.data.n) + '%'; else { w.terminate(); done(ev.data.res); } };
-    w.onerror = () => { w.terminate(); done(K.run(D, opts)); };
-    w.postMessage({ data: D, opts });
-  } catch (e) { done(K.run(D, opts)); }
+  const runOne = i => {
+    if (i >= tks.length) return finish();
+    const tk = tks[i]; use(tk);
+    const locked = {}; for (const [k, v] of Object.entries(snap)) if (keepAll === true || v.lock) locked[k] = v;
+    const prefer = tk !== 'T1' && VAR.T1 ? VAR.T1.snap : null;
+    const opts = { locked, prefer, seed: (Math.random() * 1e6) | 0, tries: 4, maxIter: 40000 };
+    const done = res => { use(tk); applySnap(res.snap, res.why); runOne(i + 1); };
+    try {
+      const w = new Worker('core.js?v=4');
+      w.onmessage = ev => { if (ev.data.type === 'progress') pg.style.width = (100 * (i + ev.data.k / ev.data.n) / tks.length) + '%'; else { w.terminate(); done(ev.data.res); } };
+      w.onerror = () => { w.terminate(); done(K.run(D, opts)); };
+      w.postMessage({ data: D, opts });
+    } catch (e) { done(K.run(D, opts)); }
+  };
+  runOne(0);
 }
 function lessons() {
   const out = [];
@@ -185,7 +212,7 @@ function spec(md, who) {
 
 /* ---------- paparan ---------- */
 function renderNav() {
-  const bad = unplaced.length + D.warnings.length;
+  const bad = totalUn() + totalWarn();
   q('[data-nav]').innerHTML = MODES.map(([m, l]) => `<button class="navbtn" type="button" data-mode="${m}" ${m === mode ? 'aria-current="page"' : ''}>${IC[m]}${l}${m === 'semakan' && bad ? `<span class="n">${bad}</span>` : ''}</button>`).join('');
   q('[data-bnav]').innerHTML = MODES.map(([m, , s]) => `<button type="button" data-mode="${m}" ${m === mode ? 'aria-current="page"' : ''}>${IC[m]}${s}</button>`).join('');
 }
@@ -195,17 +222,23 @@ function renderTT() {
   const who = sel[mode];
   q('[data-pick]').innerHTML = list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
   q('[data-pick]').value = who;
-  const sp = spec(mode, who);
+  const hk0 = rotTk(V.mondayOf(cursor)), hk = hk0 && !hk0.break ? hk0 : 'T1';
+  const prev = TK; use(hk); const sp = spec(mode, who); use(prev);
   q('[data-title]').textContent = mode === 'kelas' ? 'Class ' + who : mode === 'guru' ? (sp.tch && sp.tch.full ? sp.tch.full : who) : who;
   q('[data-subtitle]').innerHTML = (mode === 'guru' && sp.tch && sp.tch.full ? `<span class="pill t">${esc(who)}</span>` : '') + (sp.cls ? `<span class="pill t">${esc(sp.cls.prog + ' ' + sp.cls.yr)}</span>` : '') +
     `<span class="pill">${sp.n} periods</span><span class="pill">${(sp.mins / 60).toFixed(1)} hrs/week</span>` + statusPill();
-  q('[data-content]').innerHTML = V.calendarHTML(Object.assign({ selId: openTask }, sp), { view, cursor, pm, clickable: true, mobile: MQ.matches }) + `
+  const R = date => { const r = rotTk(date); if (r && r.break) return { brk: r.break }; const p0 = TK; use(r); const x = spec(mode, who); use(p0); return { spec: Object.assign(x, { selId: openTk === r ? openTask : -1 }), tk: VAR.T2 ? r : '' }; };
+  q('[data-content]').innerHTML = V.calendarHTML(R, { view, cursor, pm, clickable: true, mobile: MQ.matches }) + `
     <div class="legend">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Break</span>' : ''}${sp.tch ? '<span><i style="background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(179,34,43,.3) 3px 5px)"></i>Teacher blocked time</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Fixed slot</span><span>Click a card to move, swap or lock it. Locked cards stay put when you regenerate.</span></div>`;
 }
-const statusPill = () => unplaced.length ? `<span class="pill bad">${unplaced.length} unscheduled</span>` : `<span class="pill ok">No clashes</span>`;
+const statusPill = () => totalUn() ? `<span class="pill bad">${totalUn()} unscheduled</span>` : `<span class="pill ok">No clashes</span>`;
 
 function renderChk() {
-  q('[data-title]').textContent = 'Checks';
+  const prevTk = TK; if (!VAR[chkTk]) chkTk = 'T1'; use(chkTk);
+  try { renderChk1(); } finally { use(prevTk); }
+}
+function renderChk1() {
+  q('[data-title]').textContent = 'Checks' + (VAR.T2 ? ' — ' + TK : '');
   q('[data-subtitle]').innerHTML = `<span class="pill">${esc(srcName)}</span>` + statusPill();
   const L = lessons(), tl = {};
   for (const l of L) { const seen = new Set(); for (const r of l.rows) for (const t of r.teachers) {
@@ -214,7 +247,7 @@ function renderChk() {
     o.p += l.t.len; o.m += l.e - l.s; o.day[l.d] += l.e - l.s; o.prog.add(r.prog); } }
   const slots = c => { const k = D.classes[c]; const b = k && D.bells[k.prog + '|' + k.yr]; return b ? b.reduce((s, d) => s + d.filter(x => x.type === 'KELAS').length, 0) : 0; };
   const locked = Object.values(snap).filter(v => v.lock).length;
-  let h = `<div class="kpis">
+  let h = (VAR.T2 ? `<div class="calbar"><div class="seg">${TKS().map(k => `<button class="ib" type="button" data-chk="${k}" aria-pressed="${k === TK}">${k}${unOf(k).length ? ' · ' + unOf(k).length : ''}</button>`).join('')}</div></div>` : '') + `<div class="kpis">
     <div class="kpi ${unplaced.length ? '' : 'ok'}"><div class="num">${M.tasks.length - unplaced.length}</div><div><b>Units scheduled</b><span>out of ${M.tasks.length} teaching units</span></div></div>
     <div class="kpi ${unplaced.length ? 'bad' : 'ok'}"><div class="num">${unplaced.length}</div><div><b>Unscheduled</b><span>${unplaced.length ? 'see reasons below' : 'all placed'}</span></div></div>
     <div class="kpi ${D.warnings.length ? 'bad' : 'ok'}"><div class="num">${D.warnings.length}</div><div><b>Data warnings</b><span>check the tabs in the Google Sheet</span></div></div>
@@ -224,7 +257,7 @@ function renderChk() {
     h += '<div class="scroll"><table class="tbl stack"><thead><tr><th>Subject</th><th>Class</th><th>Teacher</th><th class="n">Periods</th><th>Main reasons</th><th></th></tr></thead><tbody>';
     for (const k of unplaced) { const t = M.tasks.find(x => x.key === k); const w = why[k] || E.explain(t.id);
       const top = Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([r, n]) => `${esc(r)} (${n})`).join('<br>');
-      h += `<tr><td data-l="Subject"><b>${esc(t.rows.map(i => D.assigns[i].subj).join(' · '))}</b></td><td data-l="Class">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].classes))].join('/'))}</td><td data-l="Teacher">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].teachers))].join(', '))}</td><td class="n" data-l="Periods">${t.len}</td><td data-l="Reasons">${top}</td><td><button class="btn" type="button" data-t="${t.id}">Open</button></td></tr>`; }
+      h += `<tr><td data-l="Subject"><b>${esc(t.rows.map(i => D.assigns[i].subj).join(' · '))}</b></td><td data-l="Class">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].classes))].join('/'))}</td><td data-l="Teacher">${esc([...new Set(t.rows.flatMap(i => D.assigns[i].teachers))].join(', '))}</td><td class="n" data-l="Periods">${t.len}</td><td data-l="Reasons">${top}</td><td><button class="btn" type="button" data-t="${TK}:${t.id}">Open</button></td></tr>`; }
     h += '</tbody></table></div>';
   } else h += '<div class="empty"><b>None</b>Every unit is scheduled with no teacher, class, room, blocked-time or fixed-slot clashes.</div>';
   h += '<div class="sec-h"><h2>Data warnings</h2></div>' + (D.warnings.length ? `<ul class="warnlist">${D.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<div class="empty"><b>No warnings</b>Every class, teacher, subject and room in 7_AGIHAN exists in its own tab.</div>');
@@ -248,7 +281,15 @@ function renderData() {
     const [p, y] = k.split('|'), nk = days.reduce((s, d) => s + d.filter(x => x.type === 'KELAS').length, 0), n = Object.values(D.classes).filter(c => c.prog === p && c.yr === y).length;
     h += `<div class="card"><h3>${esc(p)} ${esc(y)}</h3><div class="cs">${n} classes · ${nk} class slots a week</div><table class="tbl"><tbody>${days[0].filter(x => x.s < 14 * 60).map(x => `<tr><td>${esc(x.type === 'REHAT' ? 'Break' : x.code)}</td><td class="n">${fmt(x.s)}–${fmt(x.e)}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  h += `</div><div class="sec-h"><h2>Workflow</h2></div><div class="card"><ol class="steps">
+  h += '</div>';
+  if (VAR.T2) {
+    const rot = BOOK.rotation || { breaks: [] }, m0 = V.mondayOf(new Date());
+    const wk = [...Array(10)].map((_, i) => { const m = new Date(m0); m.setDate(m.getDate() + 7 * i); const r = K.weekType(rot, m); return `<tr><td>${m.toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td>${r === null ? '<span class="tag">before start</span>' : r.break ? `<span class="wk brk">${esc(r.break)}</span>` : `<span class="wk ${r.toLowerCase()}">${r}</span>`}</td></tr>`; }).join('');
+    h += `<div class="sec-h"><h2>T1 / T2 rotation</h2><span>from tab 0_PUSINGAN</span></div><div class="kpis"><div class="card"><h3>Settings</h3><div class="cs">First T1 week: <b>${esc(rot.start || 'not set')}</b></div>
+      <table class="tbl"><tbody>${rot.breaks.length ? rot.breaks.map(b => `<tr><td>${esc(b.name)}</td><td class="n">${esc(b.from)} → ${esc(b.to)}</td></tr>`).join('') : '<tr><td>No breaks entered yet — rotation never pauses.</td></tr>'}</tbody></table></div>
+      <div class="card"><h3>Next 10 weeks</h3><div class="cs">Week starting (Monday)</div><table class="tbl"><tbody>${wk}</tbody></table></div></div>`;
+  }
+  h += `<div class="sec-h"><h2>Workflow</h2></div><div class="card"><ol class="steps">
     <li>Update the data in the Google Sheet (tabs 1–8), or ask the Timetable Unit to fill in the template.</li>
     <li>Press <b>Load from Sheet</b>. The timetable is generated automatically.</li>
     <li>Open <b>Checks</b>: fix data warnings and unscheduled units, then reload.</li>
@@ -268,7 +309,7 @@ function render() {
 
 /* ---------- pindah / tukar / kunci ---------- */
 function openPanel(tid) {
-  openTask = tid; const t = M.tasks[tid], rows = t.rows.map(i => D.assigns[i]);
+  openTask = tid; openTk = TK; const t = M.tasks[tid], rows = t.rows.map(i => D.assigns[i]);
   const p = E.place[tid], cur = p >= 0 ? t.cands[p] : null, opts = E.options(tid);
   const nameOf = o => M.tasks[o].rows.map(i => D.assigns[i].subj + ' ' + D.assigns[i].classes.join('/')).join(' · ');
   if (cur) for (const o of opts) {
@@ -284,7 +325,7 @@ function openPanel(tid) {
     }
     E.doPlace(tid, p); E.doPlace(ot, op);
   }
-  let h = `<div class="scrim" data-scrim><div class="dlg" role="dialog" aria-modal="true"><div class="dlg-h"><h3>${esc(rows.map(r => r.subj).join(' · '))}</h3><button class="x" type="button" data-close aria-label="Tutup">✕</button></div>
+  let h = `<div class="scrim" data-scrim><div class="dlg" role="dialog" aria-modal="true"><div class="dlg-h"><h3>${esc(rows.map(r => r.subj).join(' · '))}${VAR.T2 ? `<span class="wk ${TK.toLowerCase()}">${TK}</span>` : ''}</h3><button class="x" type="button" data-close aria-label="Tutup">✕</button></div>
     <p style="color:var(--muted)">${rows.map(r => `${esc(r.subj)} · ${esc(r.classes.join('/'))} · ${esc(r.teachers.join(', ') || 'no teacher')}${r.room ? ' · ' + esc(r.room) : ''}`).join('<br>')}</p>
     <p>${cur ? `Current slot: <b>${DN[cur.d]} ${fmt(cur.s)}–${fmt(cur.e)}</b> <span class="tag">${esc(cur.codes.join('+'))}</span>` : '<b style="color:var(--crimson)">Unscheduled</b>'}
       <button class="btn${E.locked[tid] ? ' navy' : ''}" type="button" data-lock style="margin-left:8px;height:34px">${E.locked[tid] ? '🔒 Unlock' : 'Lock here'}</button></p>
@@ -308,20 +349,26 @@ function openPanel(tid) {
   render();
 }
 function closePanel() { openTask = -1; q('[data-layer]').innerHTML = ''; render(); }
-function commit(msg) { snap = E.snapshot(); unplaced = M.tasks.filter(t => E.place[t.id] < 0).map(t => t.key); store.set({ name: srcName, data: API ? null : D, snap }); toast(msg); }
+function commit(msg) { snap = E.snapshot(); unplaced = M.tasks.filter(t => E.place[t.id] < 0).map(t => t.key); storeAll(); toast(msg); }
 
 /* ---------- cetak & Excel ---------- */
+function printSections(md, who) { const prev = TK, out = TKS().map(tk => { use(tk); return printSection(md, who); }); use(prev); return out; }
 function printSection(md, who) {
-  const sp = spec(md, who), title = md === 'kelas' ? 'Class ' + who : md === 'guru' ? (sp.tch && sp.tch.full ? `${sp.tch.full} (${who})` : who) : 'Room ' + who;
+  const sp = spec(md, who), title = (md === 'kelas' ? 'Class ' + who : md === 'guru' ? (sp.tch && sp.tch.full ? `${sp.tch.full} (${who})` : who) : 'Room ' + who) + (VAR.T2 ? ' — ' + TK : '');
   return { title, meta: `${sp.n} periods · ${(sp.mins / 60).toFixed(1)} hrs/week${sp.cls ? ' · ' + sp.cls.prog + ' ' + sp.cls.yr : ''}`, html: V.gridHTML(Object.assign({ pm, print: true }, sp, { restr: [], noDays: [] })), note: `KMB Timetable Generator · ${srcName} · ${new Date().toLocaleDateString('en-MY')}` };
 }
 function exportRows() {
-  const rows = [['Day', 'Start', 'End', 'Period code', 'Programme', 'Year', 'Class', 'Subject', 'Teacher', 'Room', 'Block', 'Locked']];
+  const rows = [['Timetable', 'Day', 'Start', 'End', 'Period code', 'Programme', 'Year', 'Class', 'Subject', 'Teacher', 'Room', 'Block', 'Locked']];
   for (const l of lessons().sort((a, b) => a.d - b.d || a.s - b.s)) for (const r of l.rows)
-    rows.push([DN[l.d], fmt(l.s), fmt(l.e), l.codes.join('+'), r.prog, r.yr, r.classes.join('/'), r.subj, r.teachers.join(' / '), r.room, r.block, l.lock ? 'Yes' : '']);
+    rows.push([TK, DN[l.d], fmt(l.s), fmt(l.e), l.codes.join('+'), r.prog, r.yr, r.classes.join('/'), r.subj, r.teachers.join(' / '), r.room, r.block, l.lock ? 'Yes' : '']);
   return rows;
 }
 function publishedPayload() {
+  const prev = TK, out = { source: srcName, rotation: BOOK.rotation };
+  for (const tk of TKS()) { use(tk); out[tk] = publishedOne(); }
+  use(prev); return out;
+}
+function publishedOne() {
   return { source: srcName,
     lessons: lessons().map(l => ({ d: l.d, s: l.s, e: l.e, codes: l.codes, rows: l.rows.map(r => ({ classes: r.classes, subj: r.subj, teachers: r.teachers, room: r.room, prog: r.prog, yr: r.yr })) })),
     fixed: D.fixed.map(f => ({ name: f.name, days: f.days, s: f.s, e: f.e, classes: f.classes, teachers: f.allTeachers ? ['*'] : f.teachers, room: f.room })),
@@ -351,7 +398,6 @@ async function loadFromSheet() {
     const data = K.parseSheets(j.sheets);
     let draft = null;
     if (getKey()) { try { draft = (await api('GET', null, { action: 'draf', key: getKey() })).draft; } catch (e) { toast(e.message); } }
-    snap = draft && draft.snap ? draft.snap : {};
     useData(data, j.sheet, draft && draft.snap ? draft.snap : null);
     setSync(`${j.sheet}` + (draft ? ` · draft ${new Date(draft.at).toLocaleString('en-MY', { dateStyle: 'short', timeStyle: 'short' })}` : ' · no draft'), true);
   } catch (e) { setSync('Could not connect: ' + e.message, false); loadSample(); }
@@ -359,11 +405,11 @@ async function loadFromSheet() {
 async function saveSheet(action) {
   if (!API) return toast('Google Sheet is not connected yet (config.js)');
   if (!getKey()) return askKey(() => saveSheet(action));
-  if (action === 'terbit' && unplaced.length && Date.now() - (saveSheet.armed || 0) > 6000) { saveSheet.armed = Date.now(); return toast(`${unplaced.length} units are unscheduled — press Publish again to go ahead`); }
+  if (action === 'terbit' && totalUn() && Date.now() - (saveSheet.armed || 0) > 6000) { saveSheet.armed = Date.now(); return toast(`${totalUn()} units are unscheduled — press Publish again to go ahead`); }
   const btns = document.querySelectorAll('[data-ssave],[data-spub],[data-spub2]'); btns.forEach(b => b.disabled = true);
   try {
-    const body = { action, key: getKey(), snap };
-    if (action === 'terbit') { body.published = publishedPayload(); body.rows = exportRows(); }
+    storeAll(); const S = store.get() || {}, body = { action, key: getKey(), snap: S.snap };
+    if (action === 'terbit') { body.published = publishedPayload(); const prev = TK; use('T1'); body.rows = exportRows(); if (VAR.T2) { use('T2'); body.rowsT2 = exportRows(); } use(prev); }
     const j = await api('POST', body);
     setSync(`${action === 'terbit' ? 'Published' : 'Draft saved'} ${new Date(j.at).toLocaleString('en-MY', { dateStyle: 'short', timeStyle: 'short' })}`, true);
     toast(action === 'terbit' ? 'Published — teachers can now see the new timetable' : 'Draft saved to the Google Sheet');
@@ -371,7 +417,7 @@ async function saveSheet(action) {
   btns.forEach(b => b.disabled = false);
 }
 async function loadSample(saved) {
-  try { const r = await fetch('sample.json?v=1'); useData(await r.json(), 'Sample data (aSc T1 2026)', saved || null); }
+  try { const r = await fetch('sample.json?v=4'); useData(await r.json(), 'Sample data (aSc T1 + T2 2026)', saved || null); }
   catch (e) { q('[data-content]').innerHTML = '<div class="empty"><b>Data could not be loaded</b>Upload a template from the ⋯ menu.</div>'; }
 }
 
@@ -382,7 +428,9 @@ document.addEventListener('click', e => {
   if (t.closest('[data-menubtn]')) { menu.hidden = !menu.hidden; return; }
   if (!t.closest('[data-menu]')) menu.hidden = true; else if (!t.closest('label')) menu.hidden = true;
   const m = t.closest('[data-mode]'); if (m) { location.hash = m.dataset.mode; return; }
-  const card = t.closest('[data-t]'); if (card && !t.closest('[data-layer]')) { openPanel(+card.dataset.t); return; }
+  const card = t.closest('[data-t]'); if (card && !t.closest('[data-layer]')) { const [a, b] = String(card.dataset.t).includes(':') ? card.dataset.t.split(':') : [TK, card.dataset.t]; use(a); openPanel(+b); return; }
+  const fk = t.closest('[data-fk]'); if (fk) { force = fk.dataset.fk; document.querySelectorAll('[data-fk]').forEach(x => x.setAttribute('aria-pressed', String(x === fk))); render(); return; }
+  const ck = t.closest('[data-chk]'); if (ck) { chkTk = ck.dataset.chk; renderChk(); return; }
   if (t.closest('[data-close]') || t.matches('[data-scrim]')) { closePanel(); return; }
   const vw = t.closest('[data-view]'); if (vw) { view = vw.dataset.view; mem.set('kmbj.aview', view); renderTT(); return; }
   const st = t.closest('[data-step]'); if (st) { cursor = V.stepDate(view, cursor, +st.dataset.step); renderTT(); return; }
@@ -396,14 +444,16 @@ document.addEventListener('click', e => {
   if (t.closest('[data-ssave]')) return saveSheet('simpan');
   if (t.closest('[data-spub]') || t.closest('[data-spub2]')) return saveSheet('terbit');
   if (t.closest('[data-key]')) return askKey();
-  if (t.closest('[data-print1]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('Timetable', [printSection(md, sel[md] || entities(md)[0][0])], toast); }
-  if (t.closest('[data-printall]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('All timetables — ' + md, entities(md).map(([v]) => printSection(md, v)), toast); }
+  if (t.closest('[data-print1]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('Timetable', printSections(md, sel[md] || entities(md)[0][0]), toast); }
+  if (t.closest('[data-printall]')) { const md = ['kelas', 'guru', 'bilik'].includes(mode) ? mode : 'kelas'; return V.printOut('All timetables — ' + md, entities(md).flatMap(([v]) => printSections(md, v)), toast); }
   if (t.closest('[data-xlsx]')) {
     if (!window.XLSX) return toast('Excel library is still loading — try again in a moment');
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(exportRows()), 'JADUAL_JANA');
-    const un = [['Subject', 'Class', 'Teacher', 'Periods', 'Reasons']];
-    for (const k2 of unplaced) { const tk = M.tasks.find(x => x.key === k2); un.push([tk.rows.map(i => D.assigns[i].subj).join(' · '), [...new Set(tk.rows.flatMap(i => D.assigns[i].classes))].join('/'), [...new Set(tk.rows.flatMap(i => D.assigns[i].teachers))].join(', '), tk.len, Object.keys(why[k2] || {}).join('; ')]); }
+    const prev = TK, un = [['Timetable', 'Subject', 'Class', 'Teacher', 'Periods', 'Reasons']];
+    for (const T of TKS()) { use(T);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(exportRows()), 'JADUAL_' + T);
+    for (const k2 of unplaced) { const tk = M.tasks.find(x => x.key === k2); un.push([T, tk.rows.map(i => D.assigns[i].subj).join(' · '), [...new Set(tk.rows.flatMap(i => D.assigns[i].classes))].join('/'), [...new Set(tk.rows.flatMap(i => D.assigns[i].teachers))].join(', '), tk.len, Object.keys(why[k2] || {}).join('; ')]); } }
+    use(prev);
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(un), 'UNSCHEDULED');
     XLSX.writeFile(wb, 'JADUAL_JANA_KMB.xlsx');
   }
@@ -414,7 +464,7 @@ q('[data-up]').onchange = async ev => {
   if (!window.XLSX) return toast('Excel library is still loading — try again in a moment');
   try { const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
     if (!wb.Sheets['7_AGIHAN']) throw new Error('Tab 7_AGIHAN not found — make sure this is TEMPLATE_DATA_JADUAL_KMB');
-    snap = {}; useData(K.parseWorkbook(wb, XLSX), 'File: ' + f.name); setSync('Local file: ' + f.name + ' (not saved to the Sheet)');
+    useData(K.parseWorkbook(wb, XLSX), 'File: ' + f.name); setSync('Local file: ' + f.name + ' (not saved to the Sheet)');
   } catch (e) { toast(e.message || 'The file could not be read'); }
   ev.target.value = '';
 };

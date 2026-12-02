@@ -55,3 +55,9 @@ Unit Digitalisasi KMB
 - Kunci admin diperlukan untuk simpan dan terbit. Membaca jadual tidak memerlukan kunci.
 - Jika data dalam 7_AGIHAN diubah selepas draf disimpan, kad yang berkaitan dijana semula; kad lain kekal.
 - Selepas mengubah `Code.gs`, buat **Deploy ▸ Manage deployments ▸ Edit ▸ New version** supaya perubahan berkuat kuasa.
+
+## Kemas kini: T1 & T2 (Disember 2026)
+
+- Template kini ada tab **0_PUSINGAN** (minggu T1 pertama + tarikh cuti), **7_AGIHAN_T2** dan **8_SLOT_TETAP_T2**. Tab 1–6 dikongsi oleh T1 dan T2.
+- **Code.gs telah dikemas kini** supaya membaca semua tab data. Tampal Code.gs baharu, kemudian **Deploy ▸ Manage deployments ▸ Edit ▸ Version: New version ▸ Deploy** (URL kekal sama).
+- Pusingan: minggu 4 Jan 2027 = T1, minggu seterusnya T2, dan seterusnya. Pusingan berhenti semasa cuti yang disenaraikan dalam 0_PUSINGAN.

@@ -29,7 +29,7 @@
         h += `<div class="tt-card fx" style="left:${X(f.s)};width:${W(f.s, f.e)}"><b>${esc(f.name)}</b><div class="m">${fmt(f.s)}–${fmt(f.e)} · fixed slot</div></div>`;
       for (const it of o.items) if (it.d === d && it.s < B && it.e > A) {
         const tag = o.clickable ? 'button' : 'div';
-        h += `<${tag} class="tt-card${it.id != null && it.id === o.selId ? ' sel' : ''}"${o.clickable ? ` data-t="${it.id}"` : ''} style="--c:${it.color || colorOf(it.title)};left:calc(${X(it.s)} + 2px);width:calc(${W(it.s, it.e)} - 4px)" title="${esc(it.title + ' — ' + it.sub)}">`
+        h += `<${tag} class="tt-card${it.id != null && it.id === o.selId ? ' sel' : ''}"${o.clickable ? ` data-t="${(o.tk ? o.tk + ':' : '') + it.id}"` : ''} style="--c:${it.color || colorOf(it.title)};left:calc(${X(it.s)} + 2px);width:calc(${W(it.s, it.e)} - 4px)" title="${esc(it.title + ' — ' + it.sub)}">`
           + (it.lock ? LOCK : '') + `<b>${esc(it.title)}</b><div class="m">${esc(it.sub)}</div><div class="m">${fmt(it.s)}–${fmt(it.e)}${it.room ? ' · ' + esc(it.room) : ''}</div></${tag}>`;
       }
       h += '</div></div>';
@@ -54,7 +54,7 @@
     for (const i of L) {
       if (prev != null && i.s - prev >= 30) h += `<div class="ag-gap">${fmt(prev)}–${fmt(i.s)} · free</div>`;
       const tag = o.clickable && !i.k ? 'button' : 'div', now_ = isToday && nm >= i.s && nm < i.e;
-      h += `<${tag} class="ag-it${i.k ? ' fx' : ''}${now_ ? ' now' : ''}"${tag === 'button' ? ` data-t="${i.id}"` : ''} style="--c:${i.k ? '#8794AB' : i.color || colorOf(i.title)}">
+      h += `<${tag} class="ag-it${i.k ? ' fx' : ''}${now_ ? ' now' : ''}"${tag === 'button' ? ` data-t="${(o.tk ? o.tk + ':' : '') + i.id}"` : ''} style="--c:${i.k ? '#8794AB' : i.color || colorOf(i.title)}">
         <span class="tm"><b>${fmt(i.s)}</b><span>${fmt(i.e)}</span></span>
         <span class="tx"><b>${esc(i.title)}${now_ ? '<i class="nowtag">NOW</i>' : ''}${i.lock ? ' 🔒' : ''}</b><span>${esc(i.sub)}${i.room ? ' · ' + esc(i.room) : ''}</span></span></${tag}>`;
       prev = Math.max(prev || 0, i.e);
@@ -76,10 +76,11 @@
     if (view === 'week') { const m = mondayOf(c), f = addDays(m, 4); return `${m.getDate()}${m.getMonth() !== f.getMonth() ? ' ' + MON[m.getMonth()] : ''} – ${f.getDate()} ${MON[f.getMonth()]} ${f.getFullYear()}`; }
     return `${MONL[c.getMonth()]} ${c.getFullYear()}`;
   }
-  function calBar(view, c) {
+  const TAG = r => !r ? '' : r.brk ? `<span class="wk brk">${esc(r.brk)}</span>` : r.tk ? `<span class="wk ${r.tk.toLowerCase()}">${r.tk} week</span>` : '';
+  function calBar(view, c, tag) {
     const v = (k, l) => `<button class="ib" type="button" data-view="${k}" aria-pressed="${view === k}">${l}</button>`;
     return `<div class="calbar"><div class="seg"><button class="ib" type="button" data-step="-1" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ib" type="button" data-step="0">Today</button><button class="ib" type="button" data-step="1" aria-label="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
-      <h2 class="callabel">${calLabel(view, c)}</h2><div class="seg">${v('day', 'Day')}${v('week', 'Week')}${v('month', 'Month')}</div></div>`;
+      <h2 class="callabel">${calLabel(view, c)}${tag || ''}</h2><div class="seg">${v('day', 'Day')}${v('week', 'Week')}${v('month', 'Month')}</div></div>`;
   }
   function stepDate(view, c, k) {
     if (k === 0) return new Date();
@@ -88,39 +89,52 @@
     return new Date(c.getFullYear(), c.getMonth() + k, 1);
   }
   const weekend = '<div class="empty"><b>Weekend</b>No classes on Saturday or Sunday.</div>';
+  const brkBox = n => `<div class="empty"><b>${esc(n)}</b>No classes this week — the T1/T2 rotation pauses during the break.</div>`;
+  const noTT = '<div class="empty"><b>No timetable</b>This date is before the first T1 week.</div>';
 
-  function dayView(o, c) {
-    const d = wd(c);
-    return `<div class="dayview"><div class="dayhead"><b>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d]}</b><span>${c.getDate()}</span></div><div class="daybody">${d > 4 ? weekend : agendaHTML(o, d, sameDay(c, new Date()))}</div></div>`;
+  function dayView(R, st, c) {
+    const d = wd(c), r = R(c);
+    const body = d > 4 ? weekend : !r ? noTT : r.brk ? brkBox(r.brk) : agendaHTML(Object.assign({}, r.spec, st, { tk: r.tk }), d, sameDay(c, new Date()));
+    return `<div class="dayview"><div class="dayhead"><b>${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d]}</b><span>${c.getDate()}</span>${r && r.tk ? `<i>${r.tk}</i>` : ''}</div><div class="daybody">${body}</div></div>`;
   }
-  function weekView(o, c, mobile) {
-    const m = mondayOf(c), dates = [0, 1, 2, 3, 4].map(i => addDays(m, i));
-    if (!mobile) return `<div class="ttwrap"><div class="ttgrid">${gridHTML(Object.assign({}, o, { dates }))}</div></div>`;
+  function weekView(R, st, c) {
+    const m = mondayOf(c), dates = [0, 1, 2, 3, 4].map(i => addDays(m, i)), r = R(m);
+    if (!r) return noTT; if (r.brk) return brkBox(r.brk);
+    const o = Object.assign({}, r.spec, st, { tk: r.tk });
+    if (!st.mobile) return `<div class="ttwrap"><div class="ttgrid">${gridHTML(Object.assign({}, o, { dates }))}</div></div>`;
     return dates.map((x, i) => `<div class="wkday${sameDay(x, new Date()) ? ' today' : ''}"><h3><button type="button" data-goday="${x.toISOString()}">${DN[i]} <small>${x.getDate()} ${MON[x.getMonth()]}</small></button></h3>${agendaHTML(o, i, sameDay(x, new Date()))}</div>`).join('');
   }
-  function monthView(o, c, mobile) {
-    const first = new Date(c.getFullYear(), c.getMonth(), 1), start = mondayOf(first), today = new Date();
+  function monthView(R, st, c) {
+    const mobile = st.mobile, first = new Date(c.getFullYear(), c.getMonth(), 1), start = mondayOf(first), today = new Date();
     let h = `<div class="mcal${mobile ? ' compact' : ''}"><div class="mhead">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<div>${x}</div>`).join('')}</div><div class="mgrid">`;
+    let r = null;
     for (let i = 0; i < 42; i++) {
       const x = addDays(start, i), d = wd(x), out = x.getMonth() !== c.getMonth();
-      if (i >= 35 && x.getMonth() !== c.getMonth() && wd(x) === 0) break;
-      const its = d < 5 ? o.items.filter(it => it.d === d && (o.pm || it.s < 13 * 60 + 30)).sort((a, b) => a.s - b.s) : [];
-      const fx = d < 5 ? (o.fixed || []).filter(f => f.d === d && (o.pm || f.s < 13 * 60 + 30)) : [];
-      h += `<button type="button" class="mc${d > 4 ? ' we' : ''}${out ? ' out' : ''}${sameDay(x, today) ? ' today' : ''}${sameDay(x, c) && mobile ? ' sel' : ''}" data-goday="${x.toISOString()}"><span class="mn">${x.getDate()}</span>`;
-      if (mobile) h += `<span class="dots">${its.slice(0, 5).map(it => `<b style="--c:${it.color || colorOf(it.title)}"></b>`).join('')}</span>`;
+      if (i >= 35 && out && d === 0) break;
+      if (d === 0) r = R(x);
+      const o = r && r.spec ? r.spec : null;
+      const its = o && d < 5 ? o.items.filter(it => it.d === d && (st.pm || it.s < 13 * 60 + 30)).sort((a, b) => a.s - b.s) : [];
+      const fx = o && d < 5 ? (o.fixed || []).filter(f => f.d === d && (st.pm || f.s < 13 * 60 + 30)) : [];
+      const brk = r && r.brk && d < 5;
+      h += `<button type="button" class="mc${d > 4 ? ' we' : ''}${out ? ' out' : ''}${brk ? ' brk' : ''}${sameDay(x, today) ? ' today' : ''}${sameDay(x, c) && mobile ? ' sel' : ''}" data-goday="${x.toISOString()}"><span class="mn">${x.getDate()}${d === 0 && r && r.tk ? `<i class="wk ${r.tk.toLowerCase()}">${r.tk}</i>` : ''}</span>`;
+      if (brk) h += mobile ? '' : (d === 0 ? `<span class="mbrk">${esc(r.brk)}</span>` : '');
+      else if (mobile) h += `<span class="dots">${its.slice(0, 5).map(it => `<b style="--c:${it.color || colorOf(it.title)}"></b>`).join('')}</span>`;
       else { h += its.slice(0, 4).map(it => `<span class="mi" style="--c:${it.color || colorOf(it.title)}"><em>${fmt(it.s)}</em>${esc(it.title)}</span>`).join('');
         const more = its.length - 4 + fx.length; if (more > 0) h += `<span class="mm">+${more} more</span>`; }
       h += '</button>';
     }
     h += '</div></div>';
-    if (mobile) h += `<div class="msel"><h3>${fdate(c)}</h3>${wd(c) > 4 ? weekend : agendaHTML(o, wd(c), sameDay(c, new Date()))}</div>`;
+    if (mobile) h += `<div class="msel"><h3>${fdate(c)}</h3>${dayView(R, st, c).replace(/^<div class="dayview">/, '<div class="dayview">')}</div>`;
     return h;
   }
-  /* o = spec, st = {view, cursor, pm, clickable, mobile} */
-  function calendarHTML(o, st) {
-    const oo = Object.assign({}, o, { pm: st.pm, clickable: st.clickable });
-    const body = st.view === 'day' ? dayView(oo, st.cursor) : st.view === 'month' ? monthView(oo, st.cursor, st.mobile) : weekView(oo, st.cursor, st.mobile);
-    return calBar(st.view, st.cursor) + body;
+  /* spec: objek tetap, ATAU fungsi(tarikh) → {spec, tk} | {brk} | null.  st = {view, cursor, pm, clickable, mobile} */
+  function calendarHTML(spec, st) {
+    const R = typeof spec === 'function' ? spec : () => ({ spec });
+    const sst = { pm: st.pm, clickable: st.clickable, mobile: st.mobile }; if (typeof spec !== 'function' && spec.selId != null) sst.selId = spec.selId;
+    const c = st.cursor, rr = R(st.view === 'month' ? c : st.view === 'week' ? mondayOf(c) : c);
+    const tag = st.view === 'month' ? '' : TAG(rr);
+    const body = st.view === 'day' ? dayView(R, sst, c) : st.view === 'month' ? monthView(R, sst, c) : weekView(R, sst, c);
+    return calBar(st.view, c, tag) + body;
   }
 
   const PRINT_CSS = `:root{--c:#1F5FAE;--ink:#0E1B33;--muted:#5B6983;--faint:#8794AB;--line2:#C6D0E0;--line3:#E6EBF3;--crimson:#B3222B;--sans:'Plus Jakarta Sans',system-ui,sans-serif}

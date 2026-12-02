@@ -20,9 +20,10 @@ function doGet(e) {
     const out = { ok: true, sheet: ss.getName() };
     if (action === 'data') {
       out.sheets = {};
-      TABS.forEach(n => {
-        const sh = ss.getSheetByName(n);
-        if (sh) out.sheets[n] = sh.getDataRange().getDisplayValues().slice(4);
+      // semua tab data (0_PUSINGAN, 1_WAKTU … 8_SLOT_TETAP, 7_AGIHAN_T2, 8_SLOT_TETAP_T2 …)
+      ss.getSheets().forEach(sh => {
+        const n = sh.getName();
+        if (/^\d_/.test(n)) out.sheets[n] = sh.getDataRange().getDisplayValues().slice(4);
       });
     } else if (action === 'jadual') {
       out.published = readJson_('_TERBIT');
@@ -51,6 +52,7 @@ function doPost(e) {
       writeJson_('_DRAF', Object.assign({ snap: b.snap }, meta));
       writeJson_('_TERBIT', Object.assign({}, b.published, meta));
       if (b.rows && b.rows.length) writeTable_('JADUAL_JANA', b.rows);
+      if (b.rowsT2 && b.rowsT2.length) writeTable_('JADUAL_JANA_T2', b.rowsT2);
     } else {
       throw new Error('Tindakan tidak dikenali: ' + b.action);
     }

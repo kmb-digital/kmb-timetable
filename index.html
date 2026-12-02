@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=3">
+<link rel="stylesheet" href="kmb.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -81,7 +81,8 @@
 <div class="toast" data-toast></div>
 
 <script src="config.js?v=1"></script>
-<script src="view.js?v=3"></script>
+<script src="view.js?v=4"></script>
+<script src="core.js?v=4"></script>
 <script>
 {
 const V = window.KMBV, esc = V.esc, q = s => document.querySelector(s);
@@ -97,12 +98,17 @@ const LBL = { guru: 'Teachers', kelas: 'Classes', bilik: 'Rooms' };
 const MQ = matchMedia('(max-width:720px)');
 let P = null, mode = 'guru', sel = '', pm = false, pq = '', cursor = new Date(), view = mem.get('kmbj.view') || (MQ.matches ? 'day' : 'week');
 
+const TKS = () => ['T1', 'T2'].filter(k => P[k]);
+const V0 = () => P.T1;   // nama guru/kelas sama dalam T1 & T2
+function tkOf(date) { const r = window.KMBJ.weekType(P.rotation, date); return r === null ? 'T1' : r.break ? r : (P[r] ? r : 'T1'); }
 function names() {
-  if (mode === 'guru') return Object.keys(P.teachers).sort().map(n => [n, P.teachers[n] && P.teachers[n] !== n ? P.teachers[n] : '']);
-  if (mode === 'kelas') return Object.keys(P.classes).map(c => [c, `${P.classes[c].prog} ${P.classes[c].yr}`]);
-  const r = new Set(); P.lessons.forEach(l => l.rows.forEach(x => x.room && r.add(x.room))); return [...r].sort().map(x => [x, '']);
+  const T = V0();
+  if (mode === 'guru') return Object.keys(T.teachers).sort().map(n => [n, T.teachers[n] && T.teachers[n] !== n ? T.teachers[n] : '']);
+  if (mode === 'kelas') return Object.keys(T.classes).map(c => [c, `${T.classes[c].prog} ${T.classes[c].yr}`]);
+  const r = new Set(); TKS().forEach(k => P[k].lessons.forEach(l => l.rows.forEach(x => x.room && r.add(x.room)))); return [...r].sort().map(x => [x, '']);
 }
-function spec(md, who) {
+function spec(md, who, tk) {
+  const P = window.__P[tk || 'T1'];
   const match = r => md === 'kelas' ? r.classes.includes(who) : md === 'guru' ? r.teachers.includes(who) : r.room === who;
   const items = []; let n = 0, mins = 0;
   for (const l of P.lessons) {
@@ -126,7 +132,7 @@ function renderNav() {
   q('[data-nav]').innerHTML = nav;
   q('[data-bnav]').innerHTML = ['guru', 'kelas', 'bilik'].map(m => `<button type="button" data-mode="${m}" ${m === mode ? 'aria-current="page"' : ''}>${IC[m]}${LBL[m]}</button>`).join('');
   const mine = mem.get('kmbj.guru.guru');
-  q('[data-who]').innerHTML = `<span class="who-l">My timetable</span><span class="who-n">${esc(mine ? (P.teachers[mine] || mine) : 'Not chosen yet')}</span>
+  q('[data-who]').innerHTML = `<span class="who-l">My timetable</span><span class="who-n">${esc(mine ? (V0().teachers[mine] || mine) : 'Not chosen yet')}</span>
     <span class="st"><i class="on"></i>Updated ${esc(new Date(P.at).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' }))}</span>`;
 }
 function renderPicker() {
@@ -145,14 +151,16 @@ function renderPicker() {
   if (matchMedia('(min-width:721px)').matches) inp.focus();
 }
 function renderView() {
-  const sp = spec(mode, sel);
+  const hk0 = tkOf(V.mondayOf(cursor)), hk = hk0 && !hk0.break ? hk0 : 'T1';
+  const sp = spec(mode, sel, hk);
+  const R = date => { const r = tkOf(date); return r && r.break ? { brk: r.break } : { spec: spec(mode, sel, r), tk: P.T2 ? r : '' }; };
   q('[data-ctl]').hidden = false;
   q('[data-pick]').innerHTML = names().map(([v, l]) => `<option value="${esc(v)}">${esc(v + (l ? ' — ' + l : ''))}</option>`).join('');
   q('[data-pick]').value = sel;
   document.querySelectorAll('[data-pm]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pm === +pm)));
   q('[data-title]').textContent = sp.title;
   q('[data-subtitle]').innerHTML = `${mode === 'guru' && sp.title !== sel ? `<span class="pill t">${esc(sel)}</span>` : ''}${sp.cls ? `<span class="pill t">${esc(sp.cls.prog + ' ' + sp.cls.yr)}</span>` : ''}<span class="pill">${sp.n} periods</span><span class="pill">${(sp.mins / 60).toFixed(1)} hrs/week</span>`;
-  q('[data-content]').innerHTML = V.calendarHTML(sp, { view, cursor, pm, mobile: MQ.matches }) + `
+  q('[data-content]').innerHTML = V.calendarHTML(R, { view, cursor, pm, mobile: MQ.matches }) + `
     <div class="legend desk-only">${sp.bands ? '<span><i style="background:#EEF2F8"></i>Break</span>' : ''}<span><i style="border:1px dashed #C6D0E0"></i>Fixed slot</span><span>Cards are placed at their real clock times.</span></div>`;
 }
 function render() {
@@ -172,8 +180,9 @@ document.addEventListener('click', e => {
   const gd = e.target.closest('[data-goday]'); if (gd) { cursor = new Date(gd.dataset.goday); if (!(view === 'month' && MQ.matches)) view = 'day'; renderView(); return; }
   const t = e.target.closest('[data-pm]'); if (t) { pm = t.dataset.pm === '1'; renderView(); return; }
   if (e.target.closest('[data-change]')) { mem.set('kmbj.guru.' + mode, ''); render(); return; }
-  if (e.target.closest('[data-print]')) { const sp = spec(mode, sel);
-    V.printOut(sp.title, [{ title: sp.title, meta: `${sp.n} periods · ${(sp.mins / 60).toFixed(1)} hrs/week`, html: V.gridHTML(Object.assign({ pm, print: true }, sp)), note: 'Updated ' + new Date(P.at).toLocaleString('en-MY') }], toast); }
+  if (e.target.closest('[data-print]')) {
+    const secs = TKS().map(tk => { const sp = spec(mode, sel, tk); return { title: sp.title + (P.T2 ? ' — ' + tk : ''), meta: `${sp.n} periods · ${(sp.mins / 60).toFixed(1)} hrs/week`, html: V.gridHTML(Object.assign({ pm, print: true }, sp)), note: 'Updated ' + new Date(P.at).toLocaleString('en-MY') }; });
+    V.printOut(secs[0].title, secs, toast); }
 });
 q('[data-pick]').onchange = e => { sel = e.target.value; mem.set('kmbj.guru.' + mode, sel); renderView(); };
 addEventListener('hashchange', () => P && render());
@@ -193,7 +202,8 @@ function fail(title, msg) {
       pub = j.published;
     } else pub = JSON.parse(mem.get('kmbj.pub') || 'null');
     if (!pub) return fail('Timetable not published yet', 'The timetable coordinator has not published a timetable yet. Please check again later.');
-    P = pub; render();
+    if (!pub.T1) pub = { T1: pub, rotation: { start: null, breaks: [] }, at: pub.at };
+    pub.at = pub.at || (pub.T1 && pub.T1.at); P = window.__P = pub; render();
   } catch (e) { fail('Could not load the timetable', e.message || 'Check your internet connection and try again.'); }
 })();
 }

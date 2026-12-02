@@ -27,14 +27,47 @@
 
   /* ---------------- baca template ---------------- */
   function parseWorkbook(wb, XLSX) {
-    return parseRows(name => {
+    return parseBook(name => {
       const ws = wb.Sheets[name];
       return ws ? XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }).slice(4) : [];
     });
   }
   // sheets: {namaTab: [[...baris 5], ...]} — cth daripada Apps Script getDisplayValues()
-  function parseSheets(sheets) { return parseRows(name => (sheets[name] || []).map(r => r.map(v => (v === '' ? null : v)))); }
-  function parseRows(rows) {
+  function parseSheets(sheets) { return parseBook(name => sheets[name] ? sheets[name].map(r => r.map(v => (v === '' ? null : v))) : null); }
+
+  /* Buku penuh: T1 (+ T2 jika tab 7_AGIHAN_T2 / 8_SLOT_TETAP_T2 wujud) + pusingan minggu (0_PUSINGAN) */
+  function parseBook(rowsOrNull) {
+    const rows = n => rowsOrNull(n) || [];
+    const has = n => !!rowsOrNull(n) && rowsOrNull(n).some(r => r && r.some(v => v != null && v !== ''));
+    const out = { T1: parseRows(rows, {}) };
+    if (has('7_AGIHAN_T2') || has('8_SLOT_TETAP_T2'))
+      out.T2 = parseRows(rows, { agihan: has('7_AGIHAN_T2') ? '7_AGIHAN_T2' : '7_AGIHAN', fixed: has('8_SLOT_TETAP_T2') ? '8_SLOT_TETAP_T2' : '8_SLOT_TETAP' });
+    out.rotation = parseRotation(rows('0_PUSINGAN'));
+    return out;
+  }
+  function toDate(v) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date) return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    if (typeof v === 'number' && v > 20000) { const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+    let m = String(v).trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    m = String(v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : null;
+  // 0_PUSINGAN: baris 5 = minggu T1 pertama (lajur B); baris 8+ = cuti (A nama, B dari, C hingga)
+  function parseRotation(r) {
+    let start = null; const breaks = [];
+    r.forEach((row, i) => {
+      if (!row) return;
+      const lab = S(row[0]).toUpperCase();
+      if (!start && /T1|MULA|START/.test(lab)) start = toDate(row[1]);
+      else if (i >= 2) { const a = toDate(row[1]), b = toDate(row[2]); if (a && b) breaks.push({ name: S(row[0]) || 'Break', from: iso(a), to: iso(b) }); }
+    });
+    return { start: iso(start), breaks };
+  }
+  function parseRows(rows, opt) {
+    opt = opt || {};
     const warn = [];
     const isExample = note => /contoh/i.test(note) && /padam/i.test(note);
 
@@ -92,7 +125,7 @@
     for (const r of rows('6_BILIK')) { const n = S(r[0]); if (n) rooms[n] = { name: n, type: S(r[1]) }; }
     // 7_AGIHAN
     const assigns = [];
-    rows('7_AGIHAN').forEach((r, i) => {
+    rows(opt.agihan || '7_AGIHAN').forEach((r, i) => {
       const cls = split(r[0]), subj = S(r[2]), note = S(r[8]);
       if (!cls.length || !subj || isExample(note)) return;
       const c0 = classes[cls[0]];
@@ -104,16 +137,17 @@
       const T = ot != null ? ot : sub ? sub.t[yr] || 0 : 0;
       const L = ol != null ? ol : sub ? sub.l[yr] || 0 : 0;
       const row = { id: assigns.length, sheetRow: i + 5, classes: cls, yr, prog: c0 ? c0.prog : 'IB', subj, teachers: tch, T, L, room: S(r[7]), block: U(r[11]), note };
-      cls.forEach(c => { if (!classes[c]) warn.push(`7_AGIHAN row ${row.sheetRow}: class ${c} is not in 4_KELAS`); });
-      tch.forEach(n => { if (!teachers[n]) warn.push(`7_AGIHAN row ${row.sheetRow}: teacher ${n} is not in 3_GURU`); });
-      if (!sub) warn.push(`7_AGIHAN row ${row.sheetRow}: subject ${subj} is not in 5_SUBJEK`);
-      if (T + L === 0) warn.push(`7_AGIHAN row ${row.sheetRow}: ${subj} ${cls.join('/')} — 0 periods`);
-      if (row.room && !rooms[row.room]) warn.push(`7_AGIHAN row ${row.sheetRow}: room ${row.room} is not in 6_BILIK`);
+      const tab = opt.agihan || '7_AGIHAN';
+      cls.forEach(c => { if (!classes[c]) warn.push(`${tab} row ${row.sheetRow}: class ${c} is not in 4_KELAS`); });
+      tch.forEach(n => { if (!teachers[n]) warn.push(`${tab} row ${row.sheetRow}: teacher ${n} is not in 3_GURU`); });
+      if (!sub) warn.push(`${tab} row ${row.sheetRow}: subject ${subj} is not in 5_SUBJEK`);
+      if (T + L === 0) warn.push(`${tab} row ${row.sheetRow}: ${subj} ${cls.join('/')} — 0 periods`);
+      if (row.room && !rooms[row.room]) warn.push(`${tab} row ${row.sheetRow}: room ${row.room} is not in 6_BILIK`);
       assigns.push(row);
     });
     // 8_SLOT_TETAP
     const fixed = [];
-    for (const r of rows('8_SLOT_TETAP')) {
+    for (const r of rows(opt.fixed || '8_SLOT_TETAP')) {
       const name = S(r[0]), s = toMin(r[5]), e = toMin(r[6]), days = dayList(r[4]);
       if (!name || s == null || e == null || !days.length) continue;
       const yrs = (U(r[1]).match(/Y[12]/g) || ['Y1', 'Y2']);
@@ -250,9 +284,11 @@
     function doPlace(t, p) { set(t, p, t); place[t] = p; }
     function unplace(t) { if (place[t] < 0) return; set(t, place[t], -1); place[t] = -1; }
 
+    const prefer = opts.prefer || null;
     function softCost(t, p) {
       const T = tasks[t], c = T.cands[p];
       let cost = 0;
+      if (prefer) { const q = prefer[T.key]; if (q && (q.d !== c.d || q.s !== c.s)) cost += 3; }
       const g = groupDay[T.group * 5 + c.d];
       if (g > 0) {
         // ada period kumpulan sama hari ini — lebih baik jika bersebelahan
@@ -365,7 +401,7 @@
     let best = null;
     const tries = opts.tries || 4;
     for (let k = 0; k < tries; k++) {
-      const eng = Engine(model);
+      const eng = Engine(model, { prefer: opts.prefer });
       eng.load(opts.locked || null);
       const r = eng.solve((opts.seed || 7) + k * 7919, opts.maxIter || 30000, (it, q) => opts.onProgress && opts.onProgress(k, tries, it, q));
       const score = r.unplaced.reduce((s, t) => s + model.tasks[t].len, 0);
@@ -376,7 +412,19 @@
     return { snap: best.snap, unplaced: best.unplaced.map(t => model.tasks[t].key), why: best.why, iters: best.iters };
   }
 
-  const api = { DAYS, toMin, fmt, parseWorkbook, parseSheets, buildModel, Engine, run };
+    /* T1/T2 bagi satu tarikh: 'T1' | 'T2' | {break:nama} | null */
+  function weekType(rot, date) {
+    if (!rot || !rot.start) return 'T1';
+    const day = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+    const P = s => { const [y, m, dd] = s.split('-').map(Number); return new Date(y, m - 1, dd); };
+    const mon = day(date), s0 = day(P(rot.start));
+    const inBreak = m => { const f = new Date(m); f.setDate(f.getDate() + 4); return rot.breaks.find(b => P(b.from) <= f && P(b.to) >= m && P(b.from) <= m && P(b.to) >= f); };
+    const br = inBreak(mon); if (br) return { break: br.name };
+    if (mon < s0) return null;
+    let n = 0; for (let m = new Date(s0); m < mon; m.setDate(m.getDate() + 7)) if (!inBreak(m)) n++;
+    return n % 2 === 0 ? 'T1' : 'T2';
+  }
+  const api = { DAYS, toMin, fmt, parseWorkbook, parseSheets, buildModel, Engine, run, weekType };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.KMBJ = api;
   // Web Worker
