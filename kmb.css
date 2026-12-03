@@ -321,3 +321,7 @@ button.ag-it{cursor:pointer}
 .st-tbl input.st-date,.st-date{width:170px}
 .st-tbl input[type=time]{width:128px}
 .st-tbl input.bad{border-color:var(--danger);background:var(--danger-tint)}
+.st-merge{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);font-size:13px}
+.st-merge>b{font-size:14px}.st-merge>span{color:var(--muted);flex:1 1 320px}
+.st-merge label{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--ink2)}
+.st-merge select,.st-merge input{height:38px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;font-size:13.5px;background:#fff}

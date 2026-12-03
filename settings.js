@@ -88,6 +88,14 @@
     function tableHTML(name) {
       const spec = TABS[name], rows = rowsOf(name), ql = q.toLowerCase(); name0 = name;
       let h = `<div class="st-help">${esc(spec.help)}</div><div class="st-tools">${spec.fixedRows ? '' : `<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-sq placeholder="Filter rows…" value="${esc(q)}"></label>`}<span class="st-count">${rows.length} rows</span>${spec.fixedRows ? '' : '<button class="btn" type="button" data-add>+ Add row</button>'}</div>`;
+      if (name === '6_BILIK') {
+        const names = rows.map(r => String(r[0] || '').trim()).filter(Boolean);
+        const o = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        h += `<div class="st-merge"><b>Merge or rename a room</b><span>Moves every assignment, fixed slot and home room from one room to another, then removes the old room.</span>
+          <label>Replace <select data-mfrom><option value="">choose room…</option>${o}</select></label>
+          <label>with <input data-mto list="dl-rooms" placeholder="room name" style="width:160px"></label>
+          <button class="btn navy" type="button" data-merge>Merge</button></div>`;
+      }
       h += `<div class="st-wrap"><table class="st-tbl"><thead><tr><th class="st-n">#</th>${spec.cols.map(c => `<th>${esc(c.label)}</th>`).join('')}${spec.fixedRows ? '' : '<th></th>'}</tr></thead><tbody>`;
       rows.forEach((row, r) => {
         if (ql && !row.join(' ').toLowerCase().includes(ql)) return;
@@ -151,6 +159,20 @@
     host.addEventListener('change', e => { if (e.target.matches('[data-rstart]') && e.target.value) { const d = new Date(e.target.value + 'T00:00'); if (d.getDay() !== 1) api.toast('Tip: the first T1 week should start on a Monday'); } });
     host.addEventListener('click', e => {
       const t = e.target;
+      if (t.closest('[data-merge]')) {
+        const from = host.querySelector('[data-mfrom]').value.trim(), to = host.querySelector('[data-mto]').value.trim();
+        if (!from || !to) return api.toast('Choose the room to replace and type the new name');
+        if (from.toUpperCase() === to.toUpperCase()) return api.toast('Pick two different rooms');
+        const raw = api.raw(); let n = 0;
+        const fix = (tabName, col) => { for (const r of raw[tabName] || []) if (String(r[col] || '').trim().toUpperCase() === from.toUpperCase()) { r[col] = to; n++; api.markDirty(tabName); } };
+        ['7_AGIHAN', '7_AGIHAN_T2', '8_SLOT_TETAP', '8_SLOT_TETAP_T2'].forEach(tn => fix(tn, 7)); fix('4_KELAS', 4);
+        const rooms = rowsOf('6_BILIK'), has = rooms.some(r => String(r[0] || '').trim().toUpperCase() === to.toUpperCase());
+        const i = rooms.findIndex(r => String(r[0] || '').trim().toUpperCase() === from.toUpperCase());
+        if (i >= 0) { if (has) rooms.splice(i, 1); else rooms[i][0] = to; }
+        api.markDirty('6_BILIK'); api.onChange(); render();
+        api.toast(`${from} → ${to}: ${n} row${n === 1 ? '' : 's'} updated${has ? ', old room removed' : ', room renamed'}. Apply or Save to keep it.`);
+        return;
+      }
       const sb = t.closest('[data-stab]'); if (sb) { tab = sb.dataset.stab; q = ''; render(); return; }
       if (t.closest('[data-add]')) { const rows = rowsOf(tab); const row = Array(13).fill(''); if (TABS[tab].agihan || TABS[tab].slot) row[9] = TABS[tab].slot ? 'IB' : ''; rows.push(row); api.markDirty(tab); q = ''; render(); const last = host.querySelectorAll('tbody tr'); const inp = last[last.length - 1] && last[last.length - 1].querySelector('input,select'); inp && inp.focus(); return; }
       const d = t.closest('[data-del]'); if (d) { const rows = rowsOf(tab), r = +d.dataset.del; rows.splice(r, 1); api.markDirty(tab); api.onChange(); render(); api.toast('Row deleted — Apply or Save to keep the change'); return; }
