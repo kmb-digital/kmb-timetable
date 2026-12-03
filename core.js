@@ -17,13 +17,20 @@
   }
   const fmt = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   const split = v => S(v).split(/\s*[\/,;]\s*/).map(x => x.trim()).filter(Boolean);
+  // terima BM dan English: ISNIN/MONDAY/MON, ISNIN-KHAMIS/MON-THU, SEMUA/ALL
+  const DAYALIAS = { MONDAY: 0, MON: 0, TUESDAY: 1, TUE: 1, WEDNESDAY: 2, WED: 2, THURSDAY: 3, THU: 3, FRIDAY: 4, FRI: 4 };
+  const dayIdx = x => DAYS.indexOf(x) >= 0 ? DAYS.indexOf(x) : (x in DAYALIAS ? DAYALIAS[x] : -1);
   function dayList(h) {
-    h = U(h).replace(/\s+/g, '');
+    h = U(h).replace(/\s+/g, '').replace(/[–—]/g, '-');
     if (!h) return [];
-    if (h === 'ISNIN-KHAMIS') return [0, 1, 2, 3];
-    if (h === 'SETIAPHARI' || h === 'SEMUA' || h === 'ISNIN-JUMAAT') return [0, 1, 2, 3, 4];
-    return split(h).map(x => DAYS.indexOf(x)).filter(i => i >= 0);
+    if (/^(ISNIN-KHAMIS|MON(DAY)?-THU(RSDAY)?)$/.test(h)) return [0, 1, 2, 3];
+    if (/^(SETIAPHARI|SEMUA|ISNIN-JUMAAT|ALL|EVERYDAY|DAILY|MON(DAY)?-FRI(DAY)?)$/.test(h)) return [0, 1, 2, 3, 4];
+    return split(h).map(dayIdx).filter(i => i >= 0);
   }
+  const TYPEALIAS = { CLASS: 'KELAS', LESSON: 'KELAS', BREAK: 'REHAT', ACTIVITY: 'AKTIVITI', PRAYER: 'SOLAT', OTHER: 'LAIN' };
+  const typeOf = v => { const t = U(v); return TYPEALIAS[t] || t || 'KELAS'; };
+  const isAll = v => /^(SEMUA|ALL)$/.test(U(v));
+  const isNone = v => /^(TIADA|NONE|-)$/.test(U(v));
 
   /* ---------------- baca template ---------------- */
   function parseWorkbook(wb, XLSX) {
@@ -69,7 +76,7 @@
   function parseRows(rows, opt) {
     opt = opt || {};
     const warn = [];
-    const isExample = note => /contoh/i.test(note) && /padam/i.test(note);
+    const isExample = note => (/contoh/i.test(note) && /padam/i.test(note)) || (/example/i.test(note) && /delete/i.test(note));
 
     // 1_WAKTU → jadual loceng
     const generic = {}, specific = {};
@@ -78,7 +85,7 @@
       const days = dayList(r[1]);
       if (!yr || s == null || e == null || !days.length) continue;
       const key = prog + '|' + yr, bag = U(r[1]) === 'ISNIN-KHAMIS' ? generic : specific;
-      for (const d of days) ((bag[key] = bag[key] || {})[d] = bag[key][d] || []).push({ code: S(r[3]), s, e, type: U(r[6]) || 'KELAS' });
+      for (const d of days) ((bag[key] = bag[key] || {})[d] = bag[key][d] || []).push({ code: S(r[3]), s, e, type: typeOf(r[6]) });
     }
     const bells = {};
     for (const key of new Set([...Object.keys(generic), ...Object.keys(specific)])) {
@@ -89,8 +96,8 @@
     const t = rows('2_TETAPAN'), ans = i => (t[i] ? t[i][2] : null);
     const settings = {
       maxSubjDay: num(ans(3)) || 2,
-      theoryDouble: !/^tidak/i.test(S(ans(4))),
-      labDouble: !/^tidak/i.test(S(ans(5))),
+      theoryDouble: !/^(tidak|no)\b/i.test(S(ans(4))),
+      labDouble: !/^(tidak|no)\b/i.test(S(ans(5))),
       maxHoursDay: num(ans(6)),
       maxConsec: num(ans(7)) || 150,
     };
@@ -130,7 +137,7 @@
       if (!cls.length || !subj || isExample(note)) return;
       const c0 = classes[cls[0]];
       const yr = U(r[1]) || (c0 && c0.yr) || '';
-      const extra = (note.match(/guru tambahan\s*:\s*([^;]+)/i) || [])[1];
+      const extra = (note.match(/(?:guru tambahan|extra teachers?)\s*:\s*([^;]+)/i) || [])[1];
       const tch = [...new Set([S(r[3]), S(r[4]), ...split(extra)].filter(Boolean))];
       const sub = subjects[subj];
       const ot = num(r[5]), ol = num(r[6]);
@@ -151,13 +158,13 @@
       const name = S(r[0]), s = toMin(r[5]), e = toMin(r[6]), days = dayList(r[4]);
       if (!name || s == null || e == null || !days.length) continue;
       const yrs = (U(r[1]).match(/Y[12]/g) || ['Y1', 'Y2']);
-      const prog = U(r[9]) || 'SEMUA';
-      const cls = /^(TIADA|-)$/.test(U(r[2])) ? [] // sekatan guru sahaja, tiada kelas terlibat
-        : U(r[2]) === 'SEMUA' || !S(r[2])
+      const prog = isAll(r[9]) || !S(r[9]) ? 'SEMUA' : U(r[9]);
+      const cls = isNone(r[2]) ? [] // sekatan guru sahaja, tiada kelas terlibat
+        : isAll(r[2]) || !S(r[2])
         ? Object.values(classes).filter(c => yrs.includes(c.yr) && (prog === 'SEMUA' || c.prog === prog)).map(c => c.code)
         : split(r[2]);
-      const tch = U(r[3]) === 'SEMUA' ? Object.keys(teachers) : split(r[3]);
-      fixed.push({ id: fixed.length, name, yrs, days, s, e, classes: cls, teachers: tch, allTeachers: U(r[3]) === 'SEMUA', room: S(r[7]) });
+      const tch = isAll(r[3]) ? Object.keys(teachers) : isNone(r[3]) ? [] : split(r[3]);
+      fixed.push({ id: fixed.length, name, yrs, days, s, e, classes: cls, teachers: tch, allTeachers: isAll(r[3]), room: S(r[7]) });
     }
     return { bells, settings, teachers, classes, subjects, rooms, assigns, fixed, warnings: [...new Set(warn)] };
   }

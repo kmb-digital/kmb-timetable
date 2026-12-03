@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=5">
+<link rel="stylesheet" href="kmb.css?v=7">
 </head>
 <body>
 <div class="app">
@@ -102,8 +102,8 @@
 
 <script src="config.js?v=1"></script>
 <script src="view.js?v=5"></script>
-<script src="core.js?v=5"></script>
-<script src="settings.js?v=5"></script>
+<script src="core.js?v=7"></script>
+<script src="settings.js?v=7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 {
@@ -127,7 +127,12 @@ const MQ = matchMedia('(max-width:720px)');
 let view = mem.get('kmbj.aview') || (MQ.matches ? 'day' : 'week');
 let RAW = null, RAW0 = null; const DIRTY = new Set(); let stHost = null, ST = null;
 const clone = o => JSON.parse(JSON.stringify(o));
-function useRaw(raw, name, snaps) { RAW = raw; RAW0 = clone(raw); useData(K.parseSheets(raw), name, snaps); }
+function useRaw(raw, name, snaps) {
+  RAW0 = clone(raw); RAW = raw;
+  const tr = KMBS.englishify(RAW);   // catatan template BM → English
+  if (tr.length) { if (API) { tr.forEach(t => DIRTY.add(t)); setTimeout(() => toast('Template notes translated to English — open Settings and press Save to Google Sheet to keep them'), 1200); } else RAW0 = clone(RAW); }
+  useData(K.parseSheets(RAW), name, snaps);
+}
 let BOOK = null, VAR = {}, TK = 'T1', force = 'date', chkTk = 'T1', openTk = 'T1';
 function use(tk) { if (VAR[TK]) Object.assign(VAR[TK], { D, M, E, snap, why, unplaced }); TK = tk; ({ D, M, E, snap, why, unplaced } = VAR[tk]); }
 const TKS = () => Object.keys(VAR);
@@ -177,7 +182,7 @@ function generate(keepAll) {
     const opts = { locked, prefer, seed: (Math.random() * 1e6) | 0, tries: 4, maxIter: 40000 };
     const done = res => { use(tk); applySnap(res.snap, res.why); runOne(i + 1); };
     try {
-      const w = new Worker('core.js?v=5');
+      const w = new Worker('core.js?v=7');
       w.onmessage = ev => { if (ev.data.type === 'progress') pg.style.width = (100 * (i + ev.data.k / ev.data.n) / tks.length) + '%'; else { w.terminate(); done(ev.data.res); } };
       w.onerror = () => { w.terminate(); done(K.run(D, opts)); };
       w.postMessage({ data: D, opts });

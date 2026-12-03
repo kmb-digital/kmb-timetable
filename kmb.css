@@ -320,3 +320,4 @@ button.ag-it{cursor:pointer}
 @media (max-width:900px){.st-bar{top:66px}}
 .st-tbl input.st-date,.st-date{width:170px}
 .st-tbl input[type=time]{width:128px}
+.st-tbl input.bad{border-color:var(--danger);background:var(--danger-tint)}
