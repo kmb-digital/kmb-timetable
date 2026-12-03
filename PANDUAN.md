@@ -61,3 +61,11 @@ Unit Digitalisasi KMB
 - Template kini ada tab **0_PUSINGAN** (minggu T1 pertama + tarikh cuti), **7_AGIHAN_T2** dan **8_SLOT_TETAP_T2**. Tab 1–6 dikongsi oleh T1 dan T2.
 - **Code.gs telah dikemas kini** supaya membaca semua tab data. Tampal Code.gs baharu, kemudian **Deploy ▸ Manage deployments ▸ Edit ▸ Version: New version ▸ Deploy** (URL kekal sama).
 - Pusingan: minggu 4 Jan 2027 = T1, minggu seterusnya T2, dan seterusnya. Pusingan berhenti semasa cuti yang disenaraikan dalam 0_PUSINGAN.
+
+## Kemas kini: Settings dalam app admin
+
+- Semua data (pusingan & cuti, loceng, kelas, guru & sekatan, subjek, bilik, agihan T1/T2, slot tetap T1/T2) boleh disunting di **admin.html ▸ Settings**.
+- **Apply & regenerate** = cuba perubahan dalam app. **Save to Google Sheet** = simpan ke Sheet (perlu kunci admin).
+- Tab yang belum wujud (cth 0_PUSINGAN, 7_AGIHAN_T2) dicipta automatik semasa Save.
+- Untuk salin semua tab daripada fail template: menu ⋯ ▸ **Upload template** ▸ Settings ▸ **Save to Google Sheet**.
+- Code.gs dikemas kini sekali lagi (tindakan `tulis`). Tampal Code.gs baharu dan **Deploy ▸ Manage deployments ▸ Edit ▸ New version**.

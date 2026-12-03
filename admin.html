@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kmb.css?v=4">
+<link rel="stylesheet" href="kmb.css?v=5">
 </head>
 <body>
 <div class="app">
@@ -76,7 +76,7 @@
             <button type="button" data-print1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span>Print this view<small>A4 landscape / PDF</small></span></button>
             <button type="button" data-printall><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg><span>Print all<small>One page per teacher/class/room</small></span></button>
             <button type="button" data-xlsx><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Download Excel<small>Full list + unscheduled</small></span></button>
-            <label><input type="file" accept=".xlsx" data-up><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span>Upload template<small>Test an .xlsx without changing the Google Sheet</small></span></label>
+            <label><input type="file" accept=".xlsx" data-up><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span>Upload template<small>Load an .xlsx — save it to the Sheet from Settings</small></span></label>
             <button type="button" data-key><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg><span>Admin key<small>Needed to save & publish</small></span></button>
           </div>
         </div>
@@ -101,8 +101,9 @@
 <div class="toast" data-toast></div>
 
 <script src="config.js?v=1"></script>
-<script src="view.js?v=4"></script>
-<script src="core.js?v=4"></script>
+<script src="view.js?v=5"></script>
+<script src="core.js?v=5"></script>
+<script src="settings.js?v=5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script>
 {
@@ -117,12 +118,16 @@ const IC = {
   guru: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   bilik: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20M14 12h.01"/></svg>',
   semakan: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
+  tetapan: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   data: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
 };
-const MODES = [['kelas', 'Classes', 'Classes'], ['guru', 'Teachers', 'Teachers'], ['bilik', 'Rooms', 'Rooms'], ['semakan', 'Checks', 'Checks'], ['data', 'Data & bells', 'Data']];
+const MODES = [['kelas', 'Classes', 'Classes'], ['guru', 'Teachers', 'Teachers'], ['bilik', 'Rooms', 'Rooms'], ['semakan', 'Checks', 'Checks'], ['data', 'Data & bells', 'Data'], ['tetapan', 'Settings', 'Settings']];
 let D = null, M = null, E = null, snap = {}, why = {}, unplaced = [], srcName = '', mode = 'kelas', sel = {}, busy = false, pm = false, openTask = -1, cursor = new Date();
 const MQ = matchMedia('(max-width:720px)');
 let view = mem.get('kmbj.aview') || (MQ.matches ? 'day' : 'week');
+let RAW = null, RAW0 = null; const DIRTY = new Set(); let stHost = null, ST = null;
+const clone = o => JSON.parse(JSON.stringify(o));
+function useRaw(raw, name, snaps) { RAW = raw; RAW0 = clone(raw); useData(K.parseSheets(raw), name, snaps); }
 let BOOK = null, VAR = {}, TK = 'T1', force = 'date', chkTk = 'T1', openTk = 'T1';
 function use(tk) { if (VAR[TK]) Object.assign(VAR[TK], { D, M, E, snap, why, unplaced }); TK = tk; ({ D, M, E, snap, why, unplaced } = VAR[tk]); }
 const TKS = () => Object.keys(VAR);
@@ -130,7 +135,8 @@ const unOf = tk => (tk === TK ? unplaced : VAR[tk].unplaced);
 const totalUn = () => TKS().reduce((s, k) => s + unOf(k).length, 0);
 const totalWarn = () => TKS().reduce((s, k) => s + VAR[k].D.warnings.length, 0);
 function rotTk(date) { if (force !== 'date') return force; const r = K.weekType(BOOK.rotation, date); return r === null ? 'T1' : r.break ? r : (VAR[r] ? r : 'T1'); }
-function storeAll() { const snaps = {}; for (const tk of TKS()) snaps[tk] = tk === TK ? snap : VAR[tk].snap; store.set({ name: srcName, data: API ? null : BOOK, snap: snaps }); }
+function storeAll() { const snaps = {}; for (const tk of TKS()) snaps[tk] = tk === TK ? snap : VAR[tk].snap; store.set({ name: srcName, raw: API ? null : RAW, snap: snaps }); }
+function curSnaps() { const o = {}; for (const tk of TKS()) o[tk] = tk === TK ? snap : VAR[tk].snap; return o; }
 
 /* ---------- data & penjanaan ---------- */
 function useData(book, name, saved) {
@@ -171,7 +177,7 @@ function generate(keepAll) {
     const opts = { locked, prefer, seed: (Math.random() * 1e6) | 0, tries: 4, maxIter: 40000 };
     const done = res => { use(tk); applySnap(res.snap, res.why); runOne(i + 1); };
     try {
-      const w = new Worker('core.js?v=4');
+      const w = new Worker('core.js?v=5');
       w.onmessage = ev => { if (ev.data.type === 'progress') pg.style.width = (100 * (i + ev.data.k / ev.data.n) / tks.length) + '%'; else { w.terminate(); done(ev.data.res); } };
       w.onerror = () => { w.terminate(); done(K.run(D, opts)); };
       w.postMessage({ data: D, opts });
@@ -304,7 +310,43 @@ function render() {
   const tt = ['kelas', 'guru', 'bilik'].includes(mode);
   q('[data-pager]').hidden = q('[data-pick]').hidden = q('[data-pmseg]').hidden = !tt;
   document.querySelectorAll('[data-pm]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pm === +pm)));
-  if (tt) renderTT(); else if (mode === 'semakan') renderChk(); else renderData();
+  if (tt) renderTT(); else if (mode === 'semakan') renderChk(); else if (mode === 'tetapan') renderSettings(); else renderData();
+}
+
+/* ---------- Settings ---------- */
+function stBar() {
+  const n = DIRTY.size;
+  return `<div class="st-bar${n ? ' on' : ''}" data-stbar><span>${n ? `<b>${n} tab${n > 1 ? 's' : ''} changed</b> · ${[...DIRTY].map(t => esc(t === '0_PUSINGAN' ? 'T1/T2 rotation' : (KMBS.TABS[t] || {}).title || t)).join(', ')}` : 'All changes saved'}</span>
+    <span class="st-acts"><button class="btn" type="button" data-stdiscard ${n ? '' : 'disabled'}>Discard</button><button class="btn navy" type="button" data-stapply ${n ? '' : 'disabled'}>Apply &amp; regenerate</button>${API ? `<button class="btn pri" type="button" data-stsave ${n ? '' : 'disabled'}>Save to Google Sheet</button>` : ''}</span></div>`;
+}
+function renderSettings() {
+  q('[data-title]').textContent = 'Settings';
+  q('[data-subtitle]').innerHTML = `<span class="pill">${esc(srcName)}</span><span class="pill">${API ? 'Saves to Google Sheet' : 'Saved in this browser'}</span>`;
+  if (!stHost) {
+    stHost = document.createElement('div');
+    ST = KMBS.Settings(stHost, {
+      raw: () => RAW, dirty: () => DIRTY, toast,
+      markDirty: t => { DIRTY.add(t); },
+      onChange: () => { const b = q('[data-stbar]'); if (b) b.outerHTML = stBar(); },
+      lists: () => { const T = VAR.T1.D; const r = new Set([...Object.keys(T.rooms), ...T.assigns.map(a => a.room).filter(Boolean)]);
+        return { classes: Object.keys(T.classes), subjects: Object.keys(T.subjects), teachers: Object.keys(T.teachers), rooms: [...r].sort() }; },
+      weekType: K.weekType, parseRot: KMBS.parseRotForm
+    });
+  }
+  const c = q('[data-content]'); c.innerHTML = stBar(); c.appendChild(stHost); ST.render();
+}
+function applySettings() { const snaps = curSnaps(); if (!API) { DIRTY.clear(); RAW0 = clone(RAW); } useData(K.parseSheets(RAW), srcName, snaps); storeAll(); toast('Applied — timetable updated (placements kept where possible)'); }
+async function saveSettings() {
+  if (!getKey()) return askKey(saveSettings);
+  const tabs = [...DIRTY], sheets = {}, headers = {};
+  for (const t of tabs) { sheets[t] = (RAW[t] || []).map(r => r.map(v => v == null ? '' : String(v))); const h = ST.headers(t); if (h) headers[t] = h; }
+  const b = q('[data-stsave]'); if (b) b.disabled = true;
+  try {
+    await api('POST', { action: 'tulis', key: getKey(), sheets, headers });
+    DIRTY.clear(); RAW0 = clone(RAW);
+    useData(K.parseSheets(RAW), srcName, curSnaps());
+    toast(`Saved ${tabs.length} tab${tabs.length > 1 ? 's' : ''} to the Google Sheet`);
+  } catch (e) { toast(e.message); if (/kunci|key/i.test(e.message)) askKey(saveSettings); else if (b) b.disabled = false; }
 }
 
 /* ---------- pindah / tukar / kunci ---------- */
@@ -395,10 +437,10 @@ async function loadFromSheet() {
   setSync('Loading data…');
   try {
     const j = await api('GET', null, { action: 'data' });
-    const data = K.parseSheets(j.sheets);
+    DIRTY.clear();
     let draft = null;
     if (getKey()) { try { draft = (await api('GET', null, { action: 'draf', key: getKey() })).draft; } catch (e) { toast(e.message); } }
-    useData(data, j.sheet, draft && draft.snap ? draft.snap : null);
+    useRaw(j.sheets, j.sheet, draft && draft.snap ? draft.snap : null);
     setSync(`${j.sheet}` + (draft ? ` · draft ${new Date(draft.at).toLocaleString('en-MY', { dateStyle: 'short', timeStyle: 'short' })}` : ' · no draft'), true);
   } catch (e) { setSync('Could not connect: ' + e.message, false); loadSample(); }
 }
@@ -417,7 +459,7 @@ async function saveSheet(action) {
   btns.forEach(b => b.disabled = false);
 }
 async function loadSample(saved) {
-  try { const r = await fetch('sample.json?v=4'); useData(await r.json(), 'Sample data (aSc T1 + T2 2026)', saved || null); }
+  try { const r = await fetch('sample-raw.json?v=5'); const j = await r.json(); useRaw(j.sheets, j.sheet, saved || null); }
   catch (e) { q('[data-content]').innerHTML = '<div class="empty"><b>Data could not be loaded</b>Upload a template from the ⋯ menu.</div>'; }
 }
 
@@ -440,6 +482,9 @@ document.addEventListener('click', e => {
   const k = t.closest('[data-k]'); if (k) { sel.kelas = k.dataset.k; return; }
   if (t.closest('[data-prev]') || t.closest('[data-next]')) { const l = entities(mode), i = l.findIndex(x => x[0] === sel[mode]); sel[mode] = l[(i + (t.closest('[data-next]') ? 1 : -1) + l.length) % l.length][0]; renderTT(); return; }
   if (t.closest('[data-gen]')) return generate(false);
+  if (t.closest('[data-stapply]')) return applySettings();
+  if (t.closest('[data-stsave]')) return saveSettings();
+  if (t.closest('[data-stdiscard]')) { RAW = clone(RAW0); DIRTY.clear(); ST && renderSettings(); toast('Changes discarded'); return; }
   if (t.closest('[data-sload]')) return loadFromSheet();
   if (t.closest('[data-ssave]')) return saveSheet('simpan');
   if (t.closest('[data-spub]') || t.closest('[data-spub2]')) return saveSheet('terbit');
@@ -464,16 +509,21 @@ q('[data-up]').onchange = async ev => {
   if (!window.XLSX) return toast('Excel library is still loading — try again in a moment');
   try { const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
     if (!wb.Sheets['7_AGIHAN']) throw new Error('Tab 7_AGIHAN not found — make sure this is TEMPLATE_DATA_JADUAL_KMB');
-    useData(K.parseWorkbook(wb, XLSX), 'File: ' + f.name); setSync('Local file: ' + f.name + ' (not saved to the Sheet)');
+    const raw = {}; for (const n of wb.SheetNames) if (/^\d_/.test(n) && n !== '9_SEMAKAN') raw[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }).slice(4).map(r => r.map(v => String(v)));
+    useRaw(raw, 'File: ' + f.name);
+    DIRTY.clear(); Object.keys(raw).forEach(n => DIRTY.add(n));
+    setSync('Local file: ' + f.name + (API ? ' — open Settings ▸ Save to Google Sheet to copy it in' : ''));
+    if (API) toast('File loaded. Open Settings and press Save to Google Sheet to copy every tab into the Sheet.');
   } catch (e) { toast(e.message || 'The file could not be read'); }
   ev.target.value = '';
 };
+addEventListener('beforeunload', e => { if (DIRTY.size && API) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && q('[data-scrim]')) closePanel(); });
 MQ.addEventListener('change', () => D && E && render());
 addEventListener('hashchange', () => { if (q('[data-scrim]')) q('[data-layer]').innerHTML = ''; openTask = -1; render(); scrollTo(0, 0); });
 
 if (API) { q('[data-syncbtns]').hidden = false; q('[data-syncbtns]').style.display = 'flex'; q('[data-spub2]').hidden = false; loadFromSheet(); }
-else { setSync('Not connected — sample data'); const s = store.get(); s && s.data ? useData(s.data, s.name, s.snap) : loadSample(s && s.snap); }
+else { setSync('Not connected — sample data'); const s = store.get(); s && s.raw ? useRaw(s.raw, s.name, s.snap) : loadSample(s && s.snap); }
 }
 </script>
 </body>
