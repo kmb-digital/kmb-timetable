@@ -89,8 +89,12 @@
       const spec = TABS[name], rows = rowsOf(name), ql = q.toLowerCase(); name0 = name;
       let h = `<div class="st-help">${esc(spec.help)}</div><div class="st-tools">${spec.fixedRows ? '' : `<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" data-sq placeholder="Filter rows…" value="${esc(q)}"></label>`}<span class="st-count">${rows.length} rows</span>${spec.fixedRows ? '' : '<button class="btn" type="button" data-add>+ Add row</button>'}</div>`;
       if (name === '6_BILIK') {
-        const names = rows.map(r => String(r[0] || '').trim()).filter(Boolean);
-        const o = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+        const names = [...new Set(rows.map(r => String(r[0] || '').trim()).filter(Boolean))];
+        const known = new Set(names.map(n => n.toUpperCase())), orphan = new Set(), raw = api.raw();
+        const scan = (tn, col) => (raw[tn] || []).forEach(r => { const v = String(r[col] || '').trim(); if (v && !known.has(v.toUpperCase())) orphan.add(v); });
+        ['7_AGIHAN', '7_AGIHAN_T2', '8_SLOT_TETAP', '8_SLOT_TETAP_T2'].forEach(tn => scan(tn, 7)); scan('4_KELAS', 4);
+        const o = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
+          (orphan.size ? `<optgroup label="Used but not in this list">${[...orphan].sort().map(n => `<option value="${esc(n)}">${esc(n)} ⚠</option>`).join('')}</optgroup>` : '');
         h += `<div class="st-merge"><b>Merge or rename a room</b><span>Moves every assignment, fixed slot and home room from one room to another, then removes the old room.</span>
           <label>Replace <select data-mfrom><option value="">choose room…</option>${o}</select></label>
           <label>with <input data-mto list="dl-rooms" placeholder="room name" style="width:160px"></label>
