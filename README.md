@@ -7,4 +7,4 @@ Timetable generator and viewer for Kolej MARA Banting (IB & FET), with clash che
 
 Data lives in a Google Sheet (template `TEMPLATE_DATA_JADUAL_KMB`) connected through Apps Script — see `PANDUAN.md`.
 
-Developed by the Digitalisation in Teaching & Learning Unit, Kolej MARA Banting.
+Developed by the Digitalization in Teaching & Learning Unit, Kolej MARA Banting.
